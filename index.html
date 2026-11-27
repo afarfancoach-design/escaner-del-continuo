@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Escáner del Continuo</title>
+<meta name="description" content="Descubre tu arquetipo de sombra y los esquemas adaptativos que lo sostienen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: ritual, íntimo y preciso; confronta con respeto, como una sesión privada.
+IDEA: una calle de noche con un solo farol; cada respuesta acerca a la persona a la luz.
+PICTURE: el continuo dibujado (farol, cono de luz, figura humana) que avanza con el test.
+COLOUR and TYPE: noche violeta, luz de farol dorada, azul frío en la sombra; Cinzel para nombres, Manrope para leer.
+LAYOUT: una columna serena por pantalla, HUD arriba y el camino del continuo siempre abajo.
+*/
+:root{
+  color-scheme:dark;
+  --noche:#090713; --noche-2:#100c1d; --panel:#151125; --panel-2:#1b1630;
+  --tinta:#f3effa; --bruma:#b9b3cc; --tenue:#8a83a1;
+  --nebulosa:#7a45e0; --nebulosa-2:#9b74f0; --cuantico:#4c7bff; --farol:#f2c879; --farol-2:#ffe2a8;
+  --linea:rgba(185,179,204,.14); --linea-2:rgba(185,179,204,.26);
+  --r:14px; --r-sm:10px;
+  --sombra:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -12px rgba(0,0,0,.7),0 2px 6px -2px rgba(0,0,0,.5);
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--noche);color:var(--tinta);font:16px/1.6 'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--farol);outline-offset:3px;border-radius:6px}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{text-wrap:pretty;margin:0}
+.serif{font-family:'Cinzel','Trajan Pro',Georgia,serif;letter-spacing:.02em}
+
+/* atmósfera */
+.cielo{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(60% 45% at 85% 10%,rgba(76,123,255,.12),transparent 70%),
+   radial-gradient(55% 50% at 10% 90%,rgba(122,69,224,.16),transparent 70%),
+   var(--noche)}
+.cielo svg{position:absolute;inset:0;width:100%;height:100%}
+
+.app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
+
+/* HUD */
+.hud{display:none;position:sticky;top:0;z-index:5;padding:12px max(4vw,16px);background:rgba(9,7,19,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--linea)}
+.app.en-juego .hud{display:block}
+.hud-fila{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hud-cap{font-size:14px;color:var(--bruma)}
+.hud-cap b{color:var(--tinta);font-weight:600}
+.hud-n{font-size:14px;color:var(--bruma);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ego{display:flex;align-items:center;gap:10px;margin-top:8px}
+.ego-t{font-size:13px;color:var(--tenue);white-space:nowrap}
+.ego-barra{flex:1;height:4px;border-radius:4px;background:rgba(185,179,204,.12);overflow:hidden}
+.ego-barra i{display:block;height:100%;width:100%;background:var(--nebulosa-2);border-radius:4px;transition:width .7s cubic-bezier(.2,.7,.2,1)}
+.ego-v{font-size:13px;color:var(--bruma);font-variant-numeric:tabular-nums;width:3.2em;text-align:right}
+
+/* escenario central */
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5vh,56px) max(5vw,18px) 28px}
+.col{width:100%;max-width:620px;margin:0 auto}
+.col.ancha{max-width:760px}
+
+/* entradas escalonadas */
+.rv{opacity:0;transform:translateY(10px);filter:blur(4px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1),filter .55s ease;transition-delay:calc(var(--d,0)*90ms)}
+.stage.in .rv{opacity:1;transform:none;filter:none}
+.stage.out .rv{opacity:0;transform:translateY(-6px);filter:none;transition-duration:.18s;transition-delay:0s}
+
+/* textos */
+.marca{font-size:15px;color:var(--farol);margin-bottom:18px}
+.titulo{font-family:'Cinzel',Georgia,serif;font-weight:600;font-size:clamp(32px,6vw,52px);line-height:1.06;letter-spacing:.01em}
+.lead{font-size:clamp(17px,2.2vw,19px);color:var(--bruma);margin-top:18px;max-width:56ch}
+.chico{font-size:14px;color:var(--tenue)}
+.cuerpo{color:var(--bruma);font-size:16.5px}
+.cuerpo p+p{margin-top:14px}
+.cuerpo strong{color:var(--tinta);font-weight:600}
+
+/* botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:999px;border:0;background:var(--farol);color:#1d1406;font-weight:700;font-size:16px;letter-spacing:.01em;box-shadow:0 0 0 1px rgba(255,226,168,.4) inset,0 10px 30px -10px rgba(242,200,121,.55);transition-property:transform,box-shadow,background-color;transition-duration:.2s;text-decoration:none}
+.btn:hover{background:var(--farol-2);box-shadow:0 0 0 1px rgba(255,226,168,.6) inset,0 14px 36px -10px rgba(242,200,121,.7)}
+.btn:active{transform:scale(.97)}
+.btn-sec{background:transparent;color:var(--bruma);box-shadow:none;font-weight:500;font-size:14px;min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--linea-2)}
+.btn-sec:hover{background:transparent;color:var(--tinta);box-shadow:none}
+.acciones{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:30px}
+.volver{background:none;border:0;color:var(--tenue);font-size:14px;min-height:44px;padding:0 6px;margin-top:22px}
+.volver:hover{color:var(--tinta)}
+.volver[hidden]{display:none}
+
+/* el continuo (farol + figura) */
+.continuo{position:relative;height:var(--h,104px);border-radius:var(--r);overflow:hidden;background:linear-gradient(90deg,#1a1530 0%,#100c1f 30%,#0a0816 65%,#05040b 100%);box-shadow:var(--sombra)}
+.continuo .luz{position:absolute;inset:0;background:radial-gradient(48% 120% at 7% 30%,rgba(242,200,121,calc(.16 + var(--brillo,0)*.22)),transparent 70%);transition:background .9s ease}
+.continuo .cono{position:absolute;left:3%;bottom:16%;width:38%;height:76%;background:linear-gradient(180deg,rgba(242,200,121,calc(.05 + var(--brillo,0)*.08)),rgba(242,200,121,0));clip-path:polygon(9% 0,13% 0,100% 100%,0 100%)}
+.continuo .suelo{position:absolute;left:0;right:0;bottom:0;height:16%;background:#05040b;box-shadow:0 -1px 0 rgba(185,179,204,.08)}
+.continuo .charco{position:absolute;left:2%;bottom:9%;width:26%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(242,200,121,calc(.12 + var(--brillo,0)*.14)),transparent)}
+.continuo .farol{position:absolute;left:calc(5% - 10px);bottom:16%;height:84%;width:auto}
+.continuo .estrellas{position:absolute;inset:0 0 16% 40%;opacity:.9}
+.continuo .figura{position:absolute;bottom:15%;height:52%;left:var(--x,80%);transform:translateX(-50%);transition:left 1.1s cubic-bezier(.3,.7,.2,1)}
+.continuo .figura svg{height:100%;width:auto;display:block}
+.continuo .rotulo{position:absolute;top:10px;font-size:12.5px;color:var(--tenue)}
+.continuo .rotulo.izq{left:calc(5% + 34px);color:rgba(242,200,121,.8)}
+.continuo .rotulo.der{right:14px}
+.camino{position:sticky;bottom:0;z-index:4;padding:10px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(9,7,19,.92) 30%)}
+.camino .continuo{max-width:760px;margin:0 auto;--h:78px}
+.app:not(.en-juego) .camino{display:none}
+
+/* tarjetas */
+.tarjeta{background:var(--panel);border-radius:var(--r);padding:22px 22px 24px;box-shadow:var(--sombra)}
+.situacion{display:flex;gap:16px;align-items:flex-start}
+.situacion .ico{flex:none;width:52px;height:52px;border-radius:12px;background:rgba(242,200,121,.08);display:grid;place-items:center;color:var(--farol);box-shadow:0 0 0 1px rgba(242,200,121,.18) inset}
+.situacion .ico svg{width:28px;height:28px}
+.etiqueta{font-size:13.5px;color:var(--tenue);margin-bottom:4px}
+.situacion p{font-size:clamp(17px,2.2vw,19px);line-height:1.55;color:var(--tinta)}
+.pregunta{font-size:15px;color:var(--bruma);margin:22px 2px 12px}
+
+.opciones{display:grid;gap:10px}
+.op{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;min-height:56px;padding:15px 18px;border-radius:var(--r-sm);border:0;background:var(--panel-2);color:var(--tinta);font-size:16px;line-height:1.45;box-shadow:0 0 0 1px var(--linea) inset;transition-property:background-color,box-shadow,transform;transition-duration:.18s}
+.op:hover{background:#221c3b;box-shadow:0 0 0 1px var(--linea-2) inset}
+.op:active{transform:scale(.985)}
+.op .k{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:var(--bruma);box-shadow:0 0 0 1px var(--linea-2) inset;font-variant-numeric:tabular-nums;margin-top:1px}
+.op .k{width:auto;min-width:26px;padding:0 6px;border-radius:13px;transition-property:background-color,color;transition-duration:.18s}
+.op[data-rank="1"]{background:rgba(122,69,224,.24);box-shadow:0 0 0 1.5px var(--nebulosa-2) inset}
+.op[data-rank="1"] .k{background:var(--nebulosa-2);color:#120b22;box-shadow:none;font-weight:700}
+.op[data-rank="2"]{background:rgba(76,123,255,.14);box-shadow:0 0 0 1.5px rgba(124,156,255,.75) inset}
+.op[data-rank="2"] .k{background:#7c9cff;color:#0b1230;box-shadow:none;font-weight:700}
+.acciones-escena{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:14px;min-height:0}
+.acciones-escena [hidden]{display:none}
+
+/* escala de 6 puntos */
+.frase{font-size:clamp(20px,2.8vw,24px);line-height:1.42;color:var(--tinta);font-weight:500}
+.escala{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:26px}
+.pt{position:relative;height:52px;border-radius:12px;border:0;background:var(--panel-2);box-shadow:0 0 0 1px var(--linea) inset;transition-property:background-color,box-shadow,transform;transition-duration:.16s}
+.pt::after{content:'';position:absolute;left:50%;top:50%;width:calc(8px + var(--i)*2.6px);height:calc(8px + var(--i)*2.6px);border-radius:50%;transform:translate(-50%,-50%);background:rgba(185,179,204,.35);transition:background-color .16s}
+.pt:hover{background:#221c3b}
+.pt:hover::after{background:var(--bruma)}
+.pt:active{transform:scale(.95)}
+.pt[aria-pressed=true]{background:rgba(122,69,224,.28);box-shadow:0 0 0 1.5px var(--nebulosa-2) inset}
+.pt[aria-pressed=true]::after{background:var(--farol)}
+.polos{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:13px;color:var(--tenue)}
+.lectura{min-height:24px;margin-top:14px;text-align:center;color:var(--farol);font-size:15px}
+
+/* espejo */
+.espejo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.pj{position:relative;text-align:left;padding:14px 14px 16px;border-radius:var(--r-sm);border:0;background:var(--panel-2);box-shadow:0 0 0 1px var(--linea) inset;min-height:118px;transition-property:background-color,box-shadow,opacity,transform;transition-duration:.18s;color:var(--tinta)}
+.pj:hover{background:#221c3b}
+.pj:active{transform:scale(.98)}
+.pj svg{width:30px;height:30px;color:var(--cuantico);margin-bottom:8px}
+.pj b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.pj span{display:block;font-size:13.5px;color:var(--bruma);line-height:1.45;margin-top:4px}
+.pj[disabled]{opacity:.35;cursor:not-allowed}
+.pj .marca-sel{position:absolute;top:10px;right:10px;font-size:12px;padding:2px 9px;border-radius:999px;background:rgba(76,123,255,.2);color:#c9d6ff}
+.pj[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--nebulosa-2) inset;background:rgba(122,69,224,.2)}
+@media(min-width:720px){.espejo{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* capítulo */
+.cap-n{color:var(--farol);font-size:15px}
+.cap-sub{font-size:clamp(18px,2.4vw,21px);color:var(--bruma);margin-top:10px}
+
+/* acuerdo */
+.trueque{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin:26px 0;padding:20px;border-radius:var(--r);background:var(--panel);box-shadow:var(--sombra)}
+.trueque div{text-align:center}
+.trueque b{display:block;font-family:'Cinzel',Georgia,serif;font-size:clamp(26px,5vw,34px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.trueque .oro b{color:var(--farol)}
+.trueque span{display:block;font-size:13.5px;color:var(--bruma);margin-top:6px;line-height:1.35}
+.trueque i{font-style:normal;color:var(--tenue);font-size:22px}
+
+/* decodificando */
+.deco{text-align:center}
+.orbe{width:120px;height:120px;margin:0 auto 30px;position:relative}
+.orbe::before{content:'';position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--farol-2),var(--farol) 40%,rgba(242,200,121,0) 72%);filter:blur(1px);animation:latido 1.6s ease-in-out infinite}
+.orbe svg{position:absolute;inset:0;width:100%;height:100%;animation:giro 6s linear infinite}
+@keyframes latido{50%{transform:scale(1.12);opacity:.85}}
+@keyframes giro{to{transform:rotate(360deg)}}
+.deco-linea{min-height:28px;font-size:17px;color:var(--bruma);transition:opacity .3s}
+.deco-barra{width:220px;height:3px;border-radius:3px;background:rgba(185,179,204,.12);margin:22px auto 0;overflow:hidden}
+.deco-barra i{display:block;height:100%;width:0;background:var(--farol);border-radius:3px;transition:width 3.4s cubic-bezier(.4,0,.2,1)}
+
+/* resultado */
+.res{max-width:760px;margin:0 auto;width:100%}
+.res-head{text-align:center;padding-top:8px}
+.res-pre{color:var(--farol);font-size:15px}
+.res-nombre{font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:clamp(40px,9vw,76px);line-height:1.02;margin-top:10px;letter-spacing:.01em}
+.res-epi{font-size:clamp(18px,2.6vw,22px);color:var(--bruma);margin-top:12px;font-style:italic}
+.res-nuevo{display:inline-block;margin-top:14px;font-size:13px;color:var(--bruma);padding:4px 12px;border-radius:999px;box-shadow:0 0 0 1px var(--linea-2) inset}
+.res-escena{margin:30px 0 8px}
+.res-escena .continuo{--h:clamp(170px,32vw,250px)}
+.pie-escena{font-size:13.5px;color:var(--tenue);text-align:center;margin-top:10px}
+
+.bloque{margin-top:44px}
+.bloque h2{font-family:'Cinzel',Georgia,serif;font-weight:600;font-size:clamp(24px,3.4vw,32px);line-height:1.15;margin-bottom:14px}
+.bloque h3{font-size:17px;font-weight:600;color:var(--tinta);margin-bottom:6px}
+.lectura-txt{max-width:66ch}
+.lectura-txt p{color:var(--bruma);font-size:17px;line-height:1.7}
+
+.esq{display:grid;gap:10px}
+.esq-fila{background:var(--panel);border-radius:var(--r-sm);padding:14px 16px;box-shadow:var(--sombra)}
+.esq-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.esq-top b{font-weight:600}
+.esq-top em{font-style:normal;font-size:13.5px;color:var(--farol);white-space:nowrap}
+.esq-cre{font-size:14.5px;color:var(--bruma);margin-top:4px}
+.medidor{height:5px;border-radius:5px;background:rgba(185,179,204,.12);margin-top:10px;overflow:hidden}
+.medidor i{display:block;height:100%;border-radius:5px;background:var(--nebulosa-2)}
+.ficha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.ficha div{background:var(--panel);border-radius:var(--r-sm);padding:14px 16px;box-shadow:var(--sombra)}
+.ficha small{display:block;font-size:13px;color:var(--tenue);margin-bottom:4px}
+.ficha p{font-size:15px;color:var(--bruma)}
+.ficha p b{color:var(--tinta);font-weight:600}
+@media(max-width:600px){.ficha{grid-template-columns:1fr}}
+
+.capa{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin-top:26px}
+.capa .num{grid-row:span 2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:var(--farol);box-shadow:0 0 0 1px rgba(242,200,121,.35) inset;font-variant-numeric:tabular-nums}
+.capa h3{align-self:center;margin:0}
+.capa p{grid-column:2;color:var(--bruma);font-size:17px;line-height:1.7;max-width:64ch}
+
+.cita{margin:30px 0 0;padding:26px 24px;border-radius:var(--r);background:linear-gradient(135deg,rgba(242,200,121,.12),rgba(242,200,121,.03));box-shadow:0 0 0 1px rgba(242,200,121,.22) inset}
+.cita p{font-family:'Cinzel',Georgia,serif;font-size:clamp(19px,2.8vw,24px);line-height:1.4;color:var(--farol-2)}
+.cita small{display:block;margin-top:10px;color:var(--bruma);font-size:14px}
+
+.secundario{display:flex;gap:18px;align-items:center;background:var(--panel);border-radius:var(--r);padding:20px;box-shadow:var(--sombra)}
+.secundario .pct{flex:none;min-width:1.6em;text-align:center;font-family:'Cinzel',Georgia,serif;font-size:30px;color:var(--bruma);font-variant-numeric:tabular-nums}
+.secundario b{font-family:'Cinzel',Georgia,serif;font-size:20px;font-weight:600}
+.secundario p{color:var(--bruma);font-size:15px;margin-top:4px}
+
+.mapa{display:grid;gap:8px}
+.mapa-fila{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;align-items:center;gap:12px;font-size:15px}
+.mapa-fila span:first-child{color:var(--bruma);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapa-fila.yo span:first-child{color:var(--tinta);font-weight:600}
+.mapa-fila .medidor{margin:0}
+.mapa-fila.yo .medidor i{background:var(--farol)}
+.mapa-fila em{font-style:normal;text-align:right;color:var(--bruma);font-variant-numeric:tabular-nums}
+@media(max-width:520px){.mapa-fila{grid-template-columns:minmax(0,1fr) 2.6em;row-gap:5px;font-size:14px}.mapa-fila span:first-child{grid-column:1/-1;white-space:normal}}
+
+details.todos{margin-top:16px;background:var(--panel);border-radius:var(--r-sm);box-shadow:var(--sombra)}
+details.todos summary{cursor:pointer;padding:14px 16px;min-height:44px;color:var(--bruma);font-size:15px}
+details.todos summary:hover{color:var(--tinta)}
+.dom{padding:4px 16px 14px}
+.dom h4{margin:12px 0 6px;font-size:14px;color:var(--farol);font-weight:600}
+.dom .mapa-fila{font-size:14px}
+
+.aviso{margin-top:16px;padding:14px 16px;border-radius:var(--r-sm);background:rgba(76,123,255,.1);box-shadow:0 0 0 1px rgba(76,123,255,.25) inset;color:#cfd9ff;font-size:15px}
+.video{position:relative;padding-top:56.25%;border-radius:var(--r);overflow:hidden;background:var(--panel);box-shadow:var(--sombra)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+.cierre{margin-top:52px;text-align:center;padding:34px 22px;border-radius:var(--r);background:var(--panel);box-shadow:var(--sombra)}
+.cierre h2{font-family:'Cinzel',Georgia,serif;font-size:clamp(24px,3.6vw,32px);font-weight:600;line-height:1.2}
+.cierre p{color:var(--bruma);margin:12px auto 0;max-width:52ch}
+.cierre .btn{margin-top:24px}
+.legal{margin:30px auto 10px;max-width:62ch;text-align:center;font-size:13.5px;color:var(--tenue)}
+
+/* landing */
+.hero-escena .continuo{--h:clamp(190px,34vh,300px)}
+.hero-meta{margin-top:16px}
+
+@media(max-width:600px){
+  .tarjeta{padding:18px}
+  .situacion{gap:12px}
+  .situacion .ico{width:44px;height:44px}
+  .escala{gap:6px}
+  .pt{height:48px}
+  .trueque{grid-template-columns:1fr;gap:6px}
+  .trueque i{transform:rotate(90deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .rv,.stage.out .rv{transition:opacity .2s ease;transform:none!important;filter:none!important}
+  .continuo .figura,.ego-barra i,.deco-barra i{transition:none}
+  .orbe::before,.orbe svg{animation:none}
+}
+
+/* capa de miedo, juicio destacado y armadura */
+.resumen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:16px;padding:14px 16px;border-radius:var(--r-sm);background:rgba(122,69,224,.12);box-shadow:0 0 0 1px rgba(155,116,240,.3) inset}
+.resumen p{font-size:14.5px;color:var(--bruma);line-height:1.5}
+.resumen p+p{margin-top:4px}
+.resumen b{color:var(--tinta);font-weight:600}
+.resumen .btn-sec{min-height:40px;padding:0 4px}
+.pregunta-miedo{color:var(--farol);font-size:16.5px;font-weight:500}
+.op-miedo[data-rank="1"]{background:rgba(242,200,121,.14);box-shadow:0 0 0 1.5px var(--farol) inset}
+.op-miedo[data-rank="1"] .k{background:var(--farol);color:#1d1406;box-shadow:none}
+#fase-miedo.aparece{animation:aparece .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes aparece{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.juicio{display:inline;color:var(--farol);font-style:italic;font-weight:600;background:linear-gradient(180deg,transparent 62%,rgba(242,200,121,.16) 62%);padding:0 2px}
+.armadura{background:var(--panel);border-radius:var(--r);padding:24px 22px;box-shadow:var(--sombra),0 0 0 1px rgba(76,123,255,.22) inset}
+.armadura .arm-pre{color:#9db4ff;font-size:15px;margin-bottom:6px}
+.armadura h2{margin-bottom:10px}
+.armadura .arm-def{color:var(--tinta);font-size:18px;line-height:1.5;margin-bottom:12px}
+.armadura p{color:var(--bruma);font-size:16.5px;line-height:1.65;max-width:64ch}
+.arm-medidor{display:grid;grid-template-columns:auto minmax(0,1fr) 2.6em;align-items:center;gap:12px;margin-top:18px;font-size:14px;color:var(--tenue)}
+.arm-medidor .medidor{margin:0}.arm-medidor .medidor i{background:#7c9cff}
+.arm-medidor em{font-style:normal;text-align:right;color:var(--bruma);font-variant-numeric:tabular-nums}
+@media(max-width:520px){.arm-medidor{grid-template-columns:minmax(0,1fr) 2.6em}.arm-medidor span{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){#fase-miedo.aparece{animation:none}}
+
+</style>
+</head>
+<body>
+<div class="cielo" id="cielo" aria-hidden="true"></div>
+<div class="app" id="app">
+  <header class="hud" aria-label="Progreso del escaneo">
+    <div class="hud-fila"><span class="hud-cap" id="hud-cap"></span><span class="hud-n" id="hud-n"></span></div>
+    <div class="hud-fila ego" aria-label="Resistencia del ego"><span class="ego-t">Resistencia del ego</span><span class="ego-barra"><i id="ego-i"></i></span><span class="ego-v" id="ego-v">…</span></div>
+  </header>
+  <main class="stage" id="stage"></main>
+  <div class="camino" id="camino" aria-hidden="true"></div>
+</div>
+<script>
+/* ================================================================
+   EL ESCÁNER DEL CONTINUO — CONTENIDO
+   Todo el texto del test vive aquí. Las preguntas son originales:
+   se basan en la teoría de los Esquemas Desadaptativos Tempranos
+   (Young, Klosko y Weishaar, 2003) pero no copian ítems del YSQ.
+   ================================================================ */
+
+/* ---------- CONFIGURACIÓN EDITABLE ---------- */
+const CONFIG = {
+  // Link del botón final (agenda, checkout o WhatsApp de la Fase 1)
+  ctaUrl: '#',
+  ctaLabel: 'Quiero comenzar la Fase 1',
+  // Diferencia mínima (en puntos de 0 a 100) entre el 1.º y el 2.º arquetipo
+  // para declarar un dominante sin desempate. Ajustar después del piloto.
+  margenDominante: 5,
+  // Diferencia bajo la cual se muestra el arquetipo secundario como "muy presente"
+  margenSecundario: 12,
+  // Pesos de la SOMBRA (deben sumar 1). La conducta de las escenas NO entra aquí:
+  // mide la armadura (cómo te proteges), no la herida.
+  pesos: { foco: 0.45, proyeccion: 0.30, miedo: 0.25 },
+  // URL de inserción (embed) del video de la mentora para cada arquetipo.
+  // Ej.: 'https://player.vimeo.com/video/123456789'. Si queda vacío, la sección no aparece.
+  videos: { INS: '', SEG: '', IND: '', INV: '', COM: '', HIP: '', SAT: '', DOM: '' }
+};
+
+/* ---------- ESCALA DE RESPUESTA (6 puntos, sin punto medio) ---------- */
+const ESCALA = [
+  'No me representa en lo absoluto',
+  'Casi no me representa',
+  'Me representa un poco',
+  'Me representa bastante',
+  'Me representa mucho',
+  'Me describe por completo'
+];
+/* Escala de acuerdo para los juicios del Capítulo II */
+const ESCALA_JUICIO = [
+  'No me representa en lo absoluto',
+  'En desacuerdo',
+  'Algo en desacuerdo',
+  'Algo de acuerdo',
+  'De acuerdo',
+  'Estoy completamente de acuerdo'
+];
+
+/* ---------- DOMINIOS (necesidad emocional básica no cubierta) ---------- */
+const DOMINIOS = {
+  desconexion: { nombre: 'Desconexión y rechazo', necesidad: 'Vínculo seguro: sentirte querido, visto y protegido de forma estable.' },
+  autonomia:   { nombre: 'Autonomía y desempeño deteriorados', necesidad: 'Autonomía y competencia: sentirte capaz de existir y decidir por tu cuenta.' },
+  limites:     { nombre: 'Límites deteriorados', necesidad: 'Límites realistas: aprender a tolerar la frustración y a sostener lo que empiezas.' },
+  otros:       { nombre: 'Orientación hacia los otros', necesidad: 'Libertad para expresar lo que necesitas y sientes, sin perder el amor.' },
+  vigilancia:  { nombre: 'Sobrevigilancia e inhibición', necesidad: 'Espontaneidad y juego: permiso para sentir, descansar y equivocarte.' }
+};
+
+/* ---------- LOS 18 ESQUEMAS ADAPTATIVOS ---------- */
+const ESQUEMAS = {
+  ABA: { clinico: 'Abandono / Inestabilidad', sombra: 'El Abandonado', dominio: 'desconexion', creencia: 'Las personas que amo, tarde o temprano, se irán.' },
+  DES: { clinico: 'Desconfianza / Abuso', sombra: 'El Desconfiado', dominio: 'desconexion', creencia: 'Si bajo la guardia, me van a usar o a lastimar.' },
+  PRI: { clinico: 'Privación emocional', sombra: 'El Incomprendido', dominio: 'desconexion', creencia: 'Nadie me dará el cuidado, la guía ni la empatía que necesito.' },
+  DEF: { clinico: 'Defectuosidad / Vergüenza', sombra: 'El Indigno', dominio: 'desconexion', creencia: 'Si me conocen de verdad, verán que hay algo malo en mí.' },
+  AIS: { clinico: 'Aislamiento social', sombra: 'El Excluido', dominio: 'desconexion', creencia: 'Soy distinto; no pertenezco a ningún lugar.' },
+  DEP: { clinico: 'Dependencia / Incompetencia', sombra: 'El Dependiente', dominio: 'autonomia', creencia: 'Sin ayuda, no puedo con la vida cotidiana.' },
+  VUL: { clinico: 'Vulnerabilidad al daño', sombra: 'El Catastrofista', dominio: 'autonomia', creencia: 'Algo terrible puede pasar en cualquier momento.' },
+  AMA: { clinico: 'Amalgamamiento / Self no desarrollado', sombra: 'El Fusionado', dominio: 'autonomia', creencia: 'No sé quién soy separado de las personas importantes para mí.' },
+  FRA: { clinico: 'Fracaso', sombra: 'El Impostor', dominio: 'autonomia', creencia: 'Soy menos capaz que los demás y en algún momento se notará.' },
+  GRA: { clinico: 'Grandiosidad / Derecho', sombra: 'El Superior', dominio: 'limites', creencia: 'Las reglas de los demás no tienen por qué aplicarse a mí.' },
+  AUT: { clinico: 'Autocontrol insuficiente', sombra: 'El Impulsivo', dominio: 'limites', creencia: 'No tolero la frustración; cuando algo me cuesta, lo suelto.' },
+  SUB: { clinico: 'Subyugación', sombra: 'El Sometido', dominio: 'otros', creencia: 'Si muestro lo que quiero o lo que me molesta, habrá castigo o abandono.' },
+  ASA: { clinico: 'Autosacrificio', sombra: 'El Salvador', dominio: 'otros', creencia: 'Mis necesidades pueden esperar; primero están los demás.' },
+  BAP: { clinico: 'Búsqueda de aprobación y reconocimiento', sombra: 'El Aplaudido', dominio: 'otros', creencia: 'Valgo lo que los demás reconocen de mí.' },
+  NEG: { clinico: 'Negatividad / Pesimismo', sombra: 'El Pesimista', dominio: 'vigilancia', creencia: 'Si algo puede salir mal, saldrá mal.' },
+  INH: { clinico: 'Inhibición emocional', sombra: 'El Reprimido', dominio: 'vigilancia', creencia: 'Mostrar lo que siento es peligroso o vergonzoso.' },
+  EIN: { clinico: 'Estándares inalcanzables / Hipercriticismo', sombra: 'El Autoexigente', dominio: 'vigilancia', creencia: 'Si no es perfecto, es un fracaso.' },
+  CAS: { clinico: 'Castigo', sombra: 'El Castigador', dominio: 'vigilancia', creencia: 'Quien se equivoca merece pagar por ello, empezando por mí.' }
+};
+
+/* ---------- ESTILOS DE AFRONTAMIENTO ---------- */
+const AFRONTAMIENTO = {
+  sobrecompensacion: { nombre: 'Sobrecompensación', desc: 'Haces lo contrario de lo que el esquema dice de ti, con tanta fuerza que la herida queda tapada.' },
+  evitacion: { nombre: 'Evitación', desc: 'Te alejas de las situaciones que podrían activar el dolor del esquema.' },
+  desconexion: { nombre: 'Desconexión', desc: 'Apagas el sentir para que el esquema no duela.' },
+  rendicion: { nombre: 'Rendición', desc: 'Actúas como si el esquema fuera verdad y te adaptas a él.' },
+  sobrecontrol: { nombre: 'Sobrecontrol', desc: 'Intentas dominar con la mente lo que no puedes predecir con el corazón.' }
+};
+
+/* ================================================================
+   LOS 8 ARQUETIPOS DE SOMBRA
+   1–6: los arquetipos originales, corregidos según los esquemas.
+   7–8: nuevos, para cubrir dominios que no tenían arquetipo
+        (Autonomía: Dependencia y Amalgamamiento; Límites:
+        Grandiosidad y Autocontrol insuficiente).
+   figX: distancia del foco en la imagen (0 = luz, 1 = oscuridad).
+   ================================================================ */
+const ARQUETIPOS = {
+  INS: {
+    nombre: 'El Insuficiente',
+    epiteto: 'La paradoja del buscador incansable',
+    dominios: ['vigilancia', 'otros'],
+    esquemas: ['EIN', 'BAP', 'CAS'],
+    afrontamiento: 'sobrecompensacion',
+    figX: 0.62,
+    foco: 'La validación condicionada al rendimiento. Probablemente creciste en un entorno donde el cariño, la atención o la mirada de aprobación llegaban cuando lo hacías bien: buenas notas, buen comportamiento, buenos resultados. Nadie te dijo explícitamente "vales solo si rindes", pero lo aprendiste igual. Así se formó el esquema de Estándares Inalcanzables: una voz interna que pide más, siempre más, y que confunde descanso con peligro.',
+    oscuridad: 'Vives en un laberinto donde la meta se mueve un kilómetro cada vez que estás a punto de tocarla. Acumulas logros, títulos, proyectos o una estética impecable, y te dices que es "amor por la excelencia". Pero cuando llega la noche y el ruido se apaga, el logro se evapora y queda un vacío. No puedes detenerte, porque detenerte se siente como quedar atrás. Tu mecanismo es la sobrecompensación: rendir tanto que nadie, ni siquiera tú, pueda criticarte.',
+    proyeccion: 'Ese mismo lente implacable lo usas con el mundo. A todo le falta algo, todo se puede mejorar, siempre hay un paso más antes de terminar. Te descubres juzgando a quienes se conforman, a quienes celebran logros que te parecen pequeños, a quienes descansan sin culpa. Pero la verdad es más profunda: no te molesta su falta de estándares, te incomoda su libertad. Te altera ver que se permiten existir y ser queridos sin pagar el precio que tú te cobras cada día.',
+    sombraTitulo: 'La Suficiencia',
+    sombra: 'Lo que rechazas en los demás es lo que tu alma anhela: el derecho a descansar en el "ya soy". Saber que tu existencia es válida aquí y ahora, sin justificarla con un nuevo logro, un nuevo conocimiento o un nuevo trofeo. Tu perfeccionismo no es una virtud; es el escudo con el que te proteges de la herida del juicio.',
+    integracion: 'No puedes obligarte a sentirte suficiente hoy, porque tu mente todavía no reconoce ese estado. El quiebre ocurre cuando dejas de huir de la insuficiencia y la miras de frente.',
+    frase: 'Sí, en este momento me siento insuficiente. Tengo miedo, y he construido un imperio de logros para no sentirlo.',
+    desempate: 'En el fondo, aunque logre algo importante, siento que nunca es suficiente.',
+    armadura: 'Te exiges rendir más y mejor: el logro como escudo para que nadie pueda criticarte.',
+    espejo: { nombre: 'La que celebra lo simple', desc: 'Sube una foto feliz por un logro pequeño, se ríe de sus errores y se toma el domingo libre sin culpa.' },
+    corto: 'Rinde para merecer. Su herida es creer que solo vale lo que logra.'
+  },
+
+  SEG: {
+    nombre: 'El Inseguro',
+    epiteto: 'La luz amordazada por el miedo',
+    dominios: ['autonomia', 'desconexion'],
+    esquemas: ['FRA', 'DEF'],
+    afrontamiento: 'evitacion',
+    figX: 0.55,
+    foco: 'La falta de suelo firme y de reconocimiento. No es que no te sientas digno de amor; es que en tu historia faltó alguien que te mirara y te dijera "eres capaz, muéstrate". Puede que hayas crecido con comparaciones, burlas o críticas cada vez que te equivocabas en público. Así se instalaron dos esquemas: el de Fracaso ("soy menos capaz que los demás") y la cara de la Vergüenza que teme ser expuesta ("si me ven de cerca, notarán que no doy el ancho").',
+    oscuridad: 'Tu vida transcurre en la periferia de tus propios deseos. Sientes un potencial enorme, pero bloqueado por una fuerza invisible. Ante cada oportunidad de brillar, liderar o mostrar tu trabajo, tu psiquis activa alarmas que te obligan a encogerte, postergar el lanzamiento o quedarte tras bambalinas. Te dices que "eres tímido" o que "aún no es el momento". Tu mecanismo es la evitación: no exponerte, para no confirmar lo que temes.',
+    proyeccion: 'Tu sombra habla fuerte cuando ves a alguien caminar por el mundo con una seguridad que tú no te permites. Personas que muestran sus logros, su cuerpo o sus ideas sin filtro. Tu mente se apresura a catalogarlas como egocéntricas, superficiales o necesitadas de atención. Esa crítica no nace de una superioridad moral; nace de un deseo que no te atreves a reconocer.',
+    sombraTitulo: 'La Seguridad',
+    sombra: 'Lo que juzgas en el audaz es exactamente lo que anhelas: la libertad de mostrarte, ser visto y reconocido por lo que eres. Como en tu historia faltó un suelo seguro, tu mente prefiere desacreditar al que se expone antes que admitir tu propio deseo de visibilidad.',
+    integracion: 'La seguridad no llega borrando el miedo. El puente comienza cuando dejas de pelear con tu timidez y la nombras con honestidad. Al aceptar tu inseguridad, paradójicamente, realizas tu primer acto de seguridad genuina.',
+    frase: 'Estoy aterrado de que me vean, y me duele ver a otros hacerlo.',
+    desempate: 'En el fondo, temo que noten que no soy tan capaz como los demás.',
+    armadura: 'Te escondes y postergas: no mostrarte para no fallar frente a otros.',
+    espejo: { nombre: 'El que se muestra', desc: 'Publica sus logros, habla en público con total seguridad y no le preocupa lo que piensen de él.' },
+    corto: 'Se esconde para no fallar en público. Su herida es sentirse menos capaz.'
+  },
+
+  IND: {
+    nombre: 'El Indigno',
+    epiteto: 'La fortaleza de la indiferencia',
+    dominios: ['desconexion'],
+    esquemas: ['DEF', 'ABA', 'PRI', 'AIS'],
+    afrontamiento: 'desconexion',
+    figX: 0.84,
+    foco: 'El abandono o el rechazo temprano. En algún momento, las personas que debían quedarse no se quedaron, física o emocionalmente, o estaban presentes sin estar disponibles. El mundo te devolvió un mensaje duro: "no vales lo suficiente como para quedarme". De ahí nacen los esquemas más profundos del dominio de Desconexión: Defectuosidad ("hay algo malo en mí"), Abandono, Privación Emocional y, muchas veces, la sensación de no pertenecer a ningún lugar.',
+    oscuridad: 'Tu mecanismo de supervivencia es el más silencioso de todos: la desconexión. Operas bajo una coraza de apatía donde el mantra es "no me importa, al final todo da igual". Cuando un proyecto fracasa o una relación se rompe, tu mente no se sorprende; se adelanta al dolor apagando el sentir. Te muestras independiente y distante, pero detrás de esa distancia hay un vacío de merecimiento. A veces saboteas lo bueno antes de que llegue a su punto más alto, porque esperar la pérdida es insoportable.',
+    proyeccion: 'Esa falta de valor interno te vuelve escéptico de los vínculos. Cuando ves a alguien pedir amor abiertamente, exigir respeto o decir "merezco lo mejor", sientes incomodidad o irritación. Lo juzgas por ingenuo, por exponerse así en un mundo que, según tu experiencia, termina descartando. Y si alguien te ofrece afecto, sospechas: "no hice esto para que me quisieran".',
+    sombraTitulo: 'El Merecimiento',
+    sombra: 'Tu apatía no es fuerza; es un búnker. Lo que rechazas en quien pide amor es lo que tu alma pide en silencio: ser valioso para alguien y recibir un amor profundo y estable. Cada vez que ves a alguien valorarse, la coraza se agrieta y asoma el dolor del abandono original. Por eso tu psiquis prefiere cerrar la puerta antes que arriesgarse a revivirlo.',
+    integracion: 'No intentes forzar un amor propio que hoy no sientes ni sabes cómo construir. El trabajo empieza por aceptar la verdad de tu estado actual. Al mirar ese vacío de frente, tu valor comienza a construirse desde los cimientos.',
+    frase: 'Hoy no me valoro, no sé cómo amarme y tengo pánico de ser rechazado.',
+    desempate: 'En el fondo, siento que no valgo lo suficiente como para que se queden conmigo.',
+    armadura: 'Te desconectas: si no sientes, nada ni nadie puede herirte.',
+    espejo: { nombre: 'La que pide amor', desc: 'Le dice a su pareja "necesito que me quieras más" y siente que merece lo mejor, sin pedir perdón por eso.' },
+    corto: 'Se desconecta para no volver a ser dejado. Su herida es sentir que no vale.'
+  },
+
+  INV: {
+    nombre: 'La Invulnerable',
+    epiteto: 'El pilar exhausto que nadie sostiene',
+    dominios: ['vigilancia', 'otros'],
+    esquemas: ['INH', 'ASA', 'PRI'],
+    afrontamiento: 'sobrecompensacion',
+    figX: 0.68,
+    nota: 'Este arquetipo lleva nombre femenino por su historia, pero aparece en cualquier persona.',
+    foco: 'La falta de cuidado y de permiso para la fragilidad. Creciste en un entorno donde llorar, mostrar miedo o necesitar ayuda era peligroso, castigado o visto como un defecto. Quizás tuviste que hacerte cargo antes de tiempo: de un hermano, de un padre, de la casa. Ahí se formaron la Inhibición Emocional ("mostrar lo que siento es peligroso"), el Autosacrificio ("primero los demás") y una Privación Emocional muy particular: la de nunca haber sido protegido.',
+    oscuridad: 'Eres el pilar. La persona a la que todos acuden cuando el mundo se cae, la que resuelve, la que jamás se dobla. Has convertido la hiperindependencia en tu religión: "tengo que poder sola, no voy a molestar a nadie". Esto no significa que rechaces a los demás; significa que no acudirás a ellos. Ante una crisis, te tragas el dolor, endureces el cuerpo y te llenas de responsabilidades. Tu mecanismo es la sobrecompensación: ser tan fuerte que nadie pueda verte caer. Estás exhausta, pero bajar la guardia se siente como una sentencia.',
+    proyeccion: 'Cuando alguien se quiebra frente a ti, eres la primera en sostenerlo. Pero por dentro te juras que tú jamás harás eso. Consciente o inconscientemente, juzgas a quien llora, se desborda o depende de otros: lo ves exagerado, débil o falto de carácter. No te molesta su fragilidad; lo que te choca es su permiso.',
+    sombraTitulo: 'La Vulnerabilidad',
+    sombra: 'Lo que rechazas en el que se quiebra es lo que tienes amordazado en el sótano: el derecho a rendirte, a bajar los brazos, a pedir ayuda y sentir la paz de ser sostenida por alguien más. Como en tu historia la fragilidad fue peligrosa, tu sombra prefiere castigar la debilidad afuera antes que admitir que mueres por un momento de descanso.',
+    integracion: 'Tu fortaleza actual es, en parte, miedo disfrazado de control. La integración comienza cuando te das un espacio seguro para aceptar el cansancio y el terror que te da soltar las riendas. Mostrar tu necesidad no te destruirá; será el acto de valentía que te libere de tu armadura.',
+    frase: 'No puedo sola. Necesito mostrar que yo también necesito ayuda.',
+    desempate: 'En el fondo, me aterra que me vean frágil y que mi necesidad sea una carga.',
+    armadura: 'Te vuelves el pilar que no necesita a nadie: resolver sola para no mostrarte frágil.',
+    espejo: { nombre: 'El que se quiebra', desc: 'Llora delante de sus compañeros, dice "ya no puedo más" y deja que otros lo sostengan.' },
+    corto: 'Sostiene a todos para no ser sostenida. Su herida es no haber sido cuidada.'
+  },
+
+  COM: {
+    nombre: 'El Complaciente',
+    epiteto: 'La prisión de la bondad obligada',
+    dominios: ['otros'],
+    esquemas: ['SUB', 'BAP', 'ASA'],
+    afrontamiento: 'rendicion',
+    figX: 0.6,
+    foco: 'El amor condicionado a la docilidad. Creciste en un ambiente donde la paz y el afecto dependían del humor de los adultos. El mensaje grabado fue: "si eres dócil, te querré y estarás a salvo; si pones límites o muestras tu molestia, habrá caos o me iré". Así se formó la Subyugación, acompañada por la Búsqueda de Aprobación y el Autosacrificio: tres esquemas que te enseñaron que tu valor está en ser útil y agradable.',
+    oscuridad: 'Eres el pacificador del entorno, la buena persona de la que nadie tiene una queja. Tienes un radar hiperactivo para detectar lo que los demás necesitan y cumplirlo antes de que lo pidan. Anulas tus deseos y tus límites a cambio de mantener la armonía. Tu mecanismo es la rendición: vivir como si el esquema tuviera razón. Para sostener esa fachada, entierras tu rabia, tus "no" y tu frustración, y se acumula un resentimiento silencioso que te desgasta por dentro.',
+    proyeccion: 'Tu sombra se activa frente a las personas firmes y claras con sus prioridades. Cuando ves a alguien decir un "no" rotundo, sin disculpas, sientes una alteración interna. Tu mente lo etiqueta como egoísta, grosero o poco considerado con los demás.',
+    sombraTitulo: 'La Firmeza',
+    sombra: 'Tu bondad, en parte, no es generosidad libre: es una transacción nacida del miedo a ser descartado. Lo que rechazas en la persona tajante es tu mayor anhelo reprimido: el poder de valerte, marcar límites y decir "no" sin culpa. Esas personas operan con la libertad que tú cambiaste por una aceptación que nunca termina de llegar.',
+    integracion: 'La libertad no llega intentando ser fuerte de golpe. El quiebre requiere la honestidad incómoda de aceptar la raíz: tu complacencia es una estrategia para que no te dejen, y debajo hay rabia acumulada. Solo al aceptar esa rabia podrás transformarla en límites sanos.',
+    frase: 'Mi complacencia es una estrategia para que no me dejen, y estoy lleno de rabia que no me he permitido sentir.',
+    desempate: 'En el fondo, temo que si pongo límites dejarán de quererme.',
+    armadura: 'Cedes y complaces: mantener la paz para no perder el amor.',
+    espejo: { nombre: 'La que dice no', desc: 'Rechaza favores sin dar explicaciones, pone límites claros y no se siente culpable por priorizarse.' },
+    corto: 'Cede para no perder el amor. Su herida es creer que poner límites lo deja solo.'
+  },
+
+  HIP: {
+    nombre: 'El Hiper-Racional',
+    epiteto: 'El búnker de la mente brillante',
+    dominios: ['vigilancia', 'desconexion'],
+    esquemas: ['VUL', 'DES', 'INH', 'NEG'],
+    afrontamiento: 'sobrecontrol',
+    figX: 0.74,
+    foco: 'La ausencia de certeza y de un suelo predecible. Creciste en un hogar caótico, con cambios bruscos, secretos o promesas rotas, donde el piso emocional se movía sin aviso. Aprendiste que el peligro podía llegar en cualquier momento (Vulnerabilidad al daño), que no siempre podías confiar en lo que te decían (Desconfianza) y que era más seguro pensar que sentir (Inhibición Emocional). Muchas veces se suma una mirada que se adelanta a lo que puede salir mal (Negatividad).',
+    oscuridad: 'Usas el intelecto como un escudo de alta tecnología. Ante una crisis, un estancamiento o un dolor, te refugias en libros, teorías, análisis y en la búsqueda de los "por qué". Te has vuelto un experto en el crecimiento personal, pero tu vida práctica (tus relaciones, tu cuerpo, tus decisiones) puede seguir congelada. Tu mecanismo es el sobrecontrol: prefieres tener la razón dentro de tu cabeza antes que bajar a la arena, donde las variables no se controlan y puedes fallar.',
+    proyeccion: 'Ese blindaje mental te vuelve escéptico frente a la emoción o la fe de los demás. Cuando alguien habla de dejarse llevar por la intuición, decidir con el corazón o saltar al vacío confiando en la vida, sientes incomodidad y un juicio silencioso. Lo catalogas como ingenuo, irracional o inmaduro.',
+    sombraTitulo: 'La Entrega',
+    sombra: 'Tu desdén no es inteligencia; es pánico al descontrol. Lo que rechazas en el intuitivo es lo que tu búnker te prohíbe: soltar el control mental, sentir sin etiquetar y confiar en el proceso sin necesitar una explicación para cada latido. Te asusta recordar lo que dolía no saber qué iba a pasar mañana.',
+    integracion: 'Todo tu conocimiento acumulado también es una estrategia para no sentir la frustración de estar estancado. La integración comienza al aceptar tu impotencia y el miedo profundo que te da equivocarte en el plano real, no en el de las ideas.',
+    frase: 'Sé toda la teoría, pero estoy aterrado de actuar y no tener el control.',
+    desempate: 'En el fondo, me aterra lo que no puedo prever ni controlar.',
+    armadura: 'Te refugias en la mente: analizas, investigas y explicas para no sentir.',
+    espejo: { nombre: 'El que salta', desc: 'Renuncia a un trabajo estable para seguir una corazonada y confía en que la vida lo va a sostener.' },
+    corto: 'Piensa para no sentir. Su herida es no haber tenido un suelo predecible.'
+  },
+
+  SAT: {
+    nombre: 'El Satélite',
+    epiteto: 'La vida en órbita de otro',
+    nuevo: true,
+    dominios: ['autonomia'],
+    esquemas: ['DEP', 'AMA'],
+    afrontamiento: 'rendicion',
+    figX: 0.66,
+    foco: 'La falta de un centro propio. Quizás creciste con padres sobreprotectores que decidían por ti, que resolvían antes de que lo intentaras, o en una familia donde separarse era vivido como una traición. Nadie te dejó equivocarte solo, y por eso nunca descubriste que podías. Así se forman los esquemas de Dependencia ("sin ayuda no puedo") y Amalgamamiento ("no sé quién soy separado de ti").',
+    oscuridad: 'Tu vida gira alrededor de otra persona: tu madre, tu padre, tu pareja, tu mentor. Consultas casi todo antes de decidir. Tus gustos, tus planes y hasta tu humor se acomodan al de quien está en el centro de tu órbita. Cuando esa persona no está, aparece un vacío difícil de nombrar, una especie de no saber qué hacer contigo. Tu mecanismo es la rendición: aceptar, sin cuestionarlo, que necesitas a alguien para funcionar.',
+    proyeccion: 'Tu sombra se activa frente a quienes deciden solos. La persona que se va a vivir lejos, que cambia de rumbo sin pedir permiso, que pone su camino por delante de su familia o su pareja. Tu mente la juzga como fría, egoísta o desleal: "¿cómo puede hacerles eso?".',
+    sombraTitulo: 'La Individualidad',
+    sombra: 'Lo que rechazas en quien se va solo es lo que tu alma anhela: un centro propio. Descubrir qué te gusta, qué piensas y hacia dónde quieres ir cuando nadie más te lo dice. No te molesta su distancia; te asusta que demuestre que es posible existir por separado.',
+    integracion: 'La autonomía no llega cortando tus vínculos de golpe. Empieza cuando aceptas, sin juzgarte, el miedo que te da existir por tu cuenta. Al nombrarlo, das el primer paso fuera de la órbita: una decisión pequeña tomada solo, y luego otra.',
+    frase: 'No sé bien quién soy sin ti, y me aterra descubrirlo.',
+    desempate: 'En el fondo, me asusta no saber quién soy ni cómo seguir sin alguien a mi lado.',
+    armadura: 'Buscas a alguien que te guíe y te sostenga, para no enfrentar la vida por tu cuenta.',
+    espejo: { nombre: 'La que se fue sola', desc: 'Se fue a vivir a otro país sin pedirle permiso a nadie y armó su vida a su manera.' },
+    corto: 'Vive en órbita de otro. Su herida es no haber podido construir un centro propio.'
+  },
+
+  DOM: {
+    nombre: 'El Indomable',
+    epiteto: 'El fuego sin cauce',
+    nuevo: true,
+    dominios: ['limites'],
+    esquemas: ['AUT', 'GRA'],
+    afrontamiento: 'sobrecompensacion',
+    figX: 0.7,
+    foco: 'La ausencia de un límite que contenga. Quizás creciste con muy pocas reglas, o con reglas que cambiaban según el día: a veces nada importaba, a veces todo era castigo. Nadie te enseñó a tolerar la frustración ni a sostener algo cuando dejaba de ser entretenido. En otras historias, sentirse especial fue la forma de tapar una carencia más profunda. De ahí nacen dos esquemas del dominio de Límites: el Autocontrol insuficiente y la Grandiosidad ("las reglas no son para mí").',
+    oscuridad: 'Vives a la velocidad del impulso. Empiezas con fuego y abandonas cuando aparece el aburrimiento o el esfuerzo. Te cuesta frenar: una compra, una reacción, un plan nuevo, una salida. Sientes que las normas que rigen a los demás no deberían aplicarse siempre a ti, y te rebelas cuando alguien te pone un límite. Tu mecanismo es la sobrecompensación: transformar la falta de contención en una identidad de libertad absoluta.',
+    proyeccion: 'Tu sombra se activa frente a las personas constantes. Las que cumplen su rutina, respetan los acuerdos y terminan lo que empiezan. Tu mente las juzga como aburridas, cuadradas o sometidas al sistema.',
+    sombraTitulo: 'La Constancia',
+    sombra: 'Lo que rechazas en el disciplinado es lo que tu fuego necesita para no consumirte: un cauce. La capacidad de quedarte cuando algo cuesta, de sostener un compromiso, de construir algo que dure. Lo que llamas libertad, a veces, es una huida de la frustración.',
+    integracion: 'El límite no viene a apagarte, viene a darte dirección. La integración empieza cuando aceptas sin castigarte que te cuesta tolerar la incomodidad y que huyes cuando algo deja de darte placer inmediato.',
+    frase: 'Me cuesta quedarme cuando algo se vuelve difícil, y llamo libertad a lo que muchas veces es huida.',
+    desempate: 'En el fondo, no tolero sentirme limitado, aburrido o frustrado.',
+    armadura: 'Te lanzas, reaccionas o te vas: el impulso como salida rápida de la frustración.',
+    espejo: { nombre: 'El constante', desc: 'Se levanta a la misma hora, cumple su rutina cada día y termina todo lo que empieza, aunque se aburra.' },
+    corto: 'Huye del límite y de la frustración. Su herida es no haber tenido un cauce.'
+  }
+};
+
+/* Orden fijo de los arquetipos (para el desempate final, como en el algoritmo original) */
+const ORDEN = ['INS', 'SEG', 'IND', 'INV', 'COM', 'HIP', 'SAT', 'DOM'];
+
+/* ================================================================
+   CAPÍTULO I — LA OSCURIDAD (conducta automática)
+   8 escenas, 4 reacciones cada una. Cada arquetipo aparece en
+   exactamente 4 escenas, para que todos tengan la misma oportunidad.
+   ================================================================ */
+const ESCENAS = [
+  {
+    id: 'e1', icono: 'aplauso',
+    situacion: 'Llevas tres meses trabajando en un proyecto que te importa: un lanzamiento, una presentación o un trabajo que hiciste casi solo. En la reunión de cierre, tu jefe o tu cliente interrumpe la conversación y dice frente a todos: "Esto salió así gracias a ti". Todas las miradas se vuelven hacia ti.',
+    miedos: {'INS': 'Que la próxima vez no logre estar a esta misma altura.', 'SEG': 'Que se den cuenta de que no soy tan capaz como creen.', 'IND': 'Que este reconocimiento no dure y pronto dejen de valorarme.', 'INV': 'Que alguien note lo cansado y frágil que estaba en realidad.'},
+    opciones: [
+      { a: 'INS', t: 'Agradezco, pero mientras me aplauden solo veo los detalles que pudieron quedar mejor.' },
+      { a: 'SEG', t: 'Digo "muchas gracias" con una sonrisa, me encojo un poco y espero que la atención pase rápido; no sé bien qué hacer con tantas miradas.' },
+      { a: 'IND', t: 'Agradezco por cortesía, pero por dentro siento que no lo merezco del todo y me distancio del momento.' },
+      { a: 'INV', t: 'Recibo el reconocimiento con calma, pero no cuento lo que me costó ni las noches en que estuve al límite.' }
+    ]
+  },
+  {
+    id: 'e2', icono: 'mensaje',
+    situacion: 'Es domingo en la noche. Tu pareja, o la persona más cercana que tienes, te escribe: "Mañana necesito que hablemos de algo importante". No dice de qué se trata y no responde tus siguientes mensajes.',
+    miedos: {'COM': 'Que esté molesta conmigo y su cariño cambie por mi culpa.', 'HIP': 'No saber qué va a pasar ni poder anticiparlo.', 'SAT': 'Quedarme solo, sin la persona que me ayuda a sostener mi vida.', 'DOM': 'Que me pongan condiciones o me exijan cambiar cosas que no quiero cambiar.'},
+    opciones: [
+      { a: 'COM', t: 'Repaso qué pude haber hecho mal y me preparo para ceder en lo que sea necesario con tal de que estemos bien.' },
+      { a: 'HIP', t: 'Empiezo a armar hipótesis de qué puede ser y ordeno mis argumentos; prefiero llegar con la cabeza clara que con el estómago apretado.' },
+      { a: 'SAT', t: 'Me cuesta dormir: si esa relación se tambalea, siento que se me mueve el piso entero y no sabría bien qué hacer conmigo.' },
+      { a: 'DOM', t: 'Me molesta que me dejen con la duda; insisto para que me lo diga ya y, si no, me distraigo con otra cosa para no pensar en eso.' }
+    ]
+  },
+  {
+    id: 'e3', icono: 'escenario',
+    situacion: 'Te proponen liderar algo nuevo: presentar frente a un grupo grande, dirigir un equipo o lanzar un producto. Es una oportunidad real para crecer, pero tienes solo dos semanas para prepararte y nunca has hecho algo exactamente así.',
+    miedos: {'INS': 'Que el resultado no sea excelente y eso diga algo de mi valor.', 'SEG': 'Quedar en evidencia frente a todos y que noten que no estoy a la altura.', 'COM': 'Decepcionar a quien confió en mí y perder su aprecio.', 'HIP': 'Enfrentar algo nuevo sin tener todo bajo control.'},
+    opciones: [
+      { a: 'INS', t: 'Acepto y me pongo una vara altísima: trabajo hasta tarde para que todo salga impecable, aunque nadie me lo haya exigido.' },
+      { a: 'SEG', t: 'Siento que todavía no estoy listo y busco una forma amable de que lo lidere otra persona mientras yo apoyo desde atrás.' },
+      { a: 'COM', t: 'Digo que sí porque no quiero decepcionar a quien confió en mí, aunque por dentro no tengo ganas o no es mi momento.' },
+      { a: 'HIP', t: 'Pido más información, leo e investigo; siento que necesito tenerlo todo pensado antes de poder empezar.' }
+    ]
+  },
+  {
+    id: 'e4', icono: 'grieta',
+    situacion: 'Un amigo de años, alguien a quien le confiabas cosas importantes, le contó a otras personas algo muy personal tuyo. Te enteras por un tercero, y tu amigo no te ha dicho nada.',
+    miedos: {'IND': 'Confirmar que, al final, las personas siempre terminan fallándome o dejándome.', 'INV': 'Que se note cuánto me dolió y quedar vulnerable.', 'SAT': 'No saber qué hacer ni cómo sentirme si no tengo a alguien que me oriente.', 'DOM': 'Que se aprovechen de mí y yo me quede sin reaccionar.'},
+    opciones: [
+      { a: 'IND', t: 'Me alejo en silencio, sin reclamar. Pienso "era cuestión de tiempo" y confirmo que es mejor no esperar demasiado de nadie.' },
+      { a: 'INV', t: 'Me lo guardo y sigo funcionando como si nada; no quiero que nadie vea cuánto me afectó.' },
+      { a: 'SAT', t: 'Le pregunto a alguien de confianza qué haría en mi lugar y qué debería sentir; me cuesta decidir solo cómo reaccionar.' },
+      { a: 'DOM', t: 'Lo enfrento de inmediato y le digo todo lo que pienso, sin filtro; después veré si me excedí.' }
+    ]
+  },
+  {
+    id: 'e5', icono: 'calendario',
+    situacion: 'Por primera vez en meses tienes un fin de semana completo libre: sin trabajo urgente, sin compromisos familiares y sin planes con nadie. Es viernes en la noche y te preguntas qué vas a hacer.',
+    miedos: {'INS': 'Sentir que estoy perdiendo el tiempo y quedándome atrás.', 'IND': 'Darme cuenta de que nadie me busca ni me extraña.', 'COM': 'Que si no estoy disponible para los demás, dejen de quererme.', 'SAT': 'Encontrarme conmigo y no saber quién soy ni qué quiero.'},
+    opciones: [
+      { a: 'INS', t: 'Me cuesta disfrutarlo sin culpa; termino ordenando, estudiando o adelantando cosas "para aprovechar el tiempo".' },
+      { a: 'IND', t: 'Me quedo en casa, algo desconectado del mundo; no le escribo a nadie porque siento que tampoco nadie me está esperando.' },
+      { a: 'COM', t: 'Si alguien me pide ayuda o me invita a algo que no me entusiasma, igual digo que sí; mi tiempo libre termina siendo para otros.' },
+      { a: 'SAT', t: 'Me siento un poco perdido sin esa persona importante; le escribo para saber qué va a hacer y acomodo mis planes a los suyos.' }
+    ]
+  },
+  {
+    id: 'e6', icono: 'bifurcacion',
+    situacion: 'Te ofrecen un cambio importante: un trabajo nuevo con mejor sueldo pero menos estabilidad, o la posibilidad de invertir tus ahorros en un proyecto propio. Tienes una semana para responder y nadie puede asegurarte cómo va a resultar.',
+    miedos: {'SEG': 'Equivocarme y que todos vean que no era capaz.', 'INV': 'Mostrar dudas y que dejen de verme como alguien fuerte.', 'HIP': 'Que pase algo que no previ y pierda el control de mi vida.', 'DOM': 'Quedarme atrapado en algo aburrido o en un camino que me limite.'},
+    opciones: [
+      { a: 'SEG', t: 'Lo postergo hasta el último día; me imagino equivocándome frente a todos y eso me frena más que el riesgo real.' },
+      { a: 'INV', t: 'Lo decido por mi cuenta, sin contárselo a nadie; prefiero cargar yo con el peso antes que mostrar que tengo dudas.' },
+      { a: 'HIP', t: 'Hago planillas, comparo escenarios y leo todo lo que encuentro, y aun así siento que me falta un dato más para decidir.' },
+      { a: 'DOM', t: 'Me dejo llevar por lo que más me entusiasma en el momento; si sale mal, ya encontraré cómo arreglarlo.' }
+    ]
+  },
+  {
+    id: 'e7', icono: 'taza',
+    situacion: 'Hace semanas que no estás bien: duermes mal y algo te pesa por dentro, aunque no se lo has contado a nadie. Un viernes, alguien que te quiere te mira a los ojos y te pregunta con calma: "¿Cómo estás de verdad?".',
+    miedos: {'INS': 'Que si me detengo, todo lo que he construido se venga abajo.', 'INV': 'Ser una carga para alguien si muestro lo mal que estoy.', 'HIP': 'Que si me abro a lo que siento, me desborde y no pueda controlarlo.', 'SAT': 'Que esa persona se canse de mí y me deje solo con todo.'},
+    opciones: [
+      { a: 'INS', t: 'Respondo que bien, con mucho trabajo pero bien; siento que descansar debería esperar a que termine lo pendiente.' },
+      { a: 'INV', t: 'Le resto importancia y le devuelvo la pregunta; me incomoda ser yo la persona a la que cuidan.' },
+      { a: 'HIP', t: 'Le explico con bastante detalle las causas de mi cansancio, pero desde la cabeza, sin dejar salir la emoción.' },
+      { a: 'SAT', t: 'Me quiebro un poco y siento alivio de que alguien se haga cargo; quisiera que esa persona me dijera qué hacer.' }
+    ]
+  },
+  {
+    id: 'e8', icono: 'mesa',
+    situacion: 'En una reunión de trabajo o en un grupo donde participas, compartes una idea en la que pusiste empeño. Alguien con más experiencia la cuestiona delante de todos: "No creo que eso funcione".',
+    miedos: {'SEG': 'Que piensen que mi idea era tonta y que no sé tanto como parecía.', 'IND': 'Confirmar que lo que yo aporto no le importa a nadie.', 'COM': 'Que si sostengo mi idea, la gente se moleste y me rechace.', 'DOM': 'Que me pongan en mi lugar y tenga que agachar la cabeza.'},
+    opciones: [
+      { a: 'SEG', t: 'Me pongo rojo y me callo. El resto de la reunión casi no hablo y después repito la escena una y otra vez en mi cabeza.' },
+      { a: 'IND', t: 'Hago como que no me importa, pero por dentro se confirma algo que ya sospechaba: lo que yo aporto no vale demasiado.' },
+      { a: 'COM', t: 'Le doy la razón rápidamente y suavizo mi idea; prefiero ceder antes que generar tensión en el grupo.' },
+      { a: 'DOM', t: 'Me defiendo con fuerza o le resto autoridad a quien me cuestiona; me cuesta mucho aceptar que me corrijan así.' }
+    ]
+  }
+];
+
+/* ================================================================
+   CAPÍTULO II — EL ESPEJO (proyección)
+   ================================================================ */
+const PROYECCION = [
+  { id: 'p1', a: 'INS', t: 'Cuando alguien celebra con mucha alegría un logro que a mí me parece pequeño, pienso:', juicio: '«Se conforma con poco».' },
+  { id: 'p2', a: 'SEG', t: 'Cuando veo a alguien mostrando sus logros en redes o hablando en público con mucha seguridad, pienso:', juicio: '«Necesita llamar la atención».' },
+  { id: 'p3', a: 'IND', t: 'Cuando alguien dice abiertamente que merece ser amado o pide cariño sin vergüenza, pienso:', juicio: '«Es ingenuo, se está exponiendo demasiado».' },
+  { id: 'p4', a: 'INV', t: 'Cuando alguien llora en el trabajo o dice «ya no puedo más», pienso:', juicio: '«Le falta fortaleza».' },
+  { id: 'p5', a: 'COM', t: 'Cuando alguien dice que no a un favor, con amabilidad pero sin culpa ni excusas, pienso:', juicio: '«Qué egoísta, solo piensa en sí mismo».' },
+  { id: 'p6', a: 'HIP', t: 'Cuando alguien toma una decisión importante «porque lo sintió», sin analizarla, pienso:', juicio: '«Es imprudente, no lo está pensando».' },
+  { id: 'p7', a: 'SAT', t: 'Cuando alguien se va a vivir lejos o cambia de rumbo sin consultarlo con su familia o pareja, pienso:', juicio: '«Es frío, no le importan los suyos».' },
+  { id: 'p8', a: 'DOM', t: 'Cuando veo a alguien que sigue una rutina estricta y nunca se sale de lo planificado, pienso:', juicio: '«Qué vida más aburrida y rígida».' }
+];
+
+const ESPEJO_PASOS = [
+  { id: 'rechazo1', pregunta: '¿Cuál de estas personas te genera más rechazo o juicio?', ayuda: 'No pienses en quién es mejor o peor. Elige la reacción más rápida que sientas.' },
+  { id: 'rechazo2', pregunta: '¿Y cuál te molesta en segundo lugar?', ayuda: 'Ya no aparece la que elegiste.' },
+  { id: 'anhelo', pregunta: 'Ahora, con honestidad: ¿a cuál te gustaría parecerte, aunque te cueste admitirlo?', ayuda: 'Puede ser una que te molestó. Eso también es información.' }
+];
+
+/* ================================================================
+   CAPÍTULO III — EL FOCO (creencias raíz)
+   26 frases originales que cubren los 18 esquemas.
+   ================================================================ */
+const FOCO = [
+  // El Insuficiente
+  { id: 'f1', a: 'INS', e: 'EIN', t: 'Cuando termino algo, me cuesta sentirme satisfecho; casi siempre veo lo que podría haber hecho mejor.' },
+  { id: 'f2', a: 'INS', e: 'BAP', t: 'Siento que valgo más cuando logro cosas que los demás reconocen.' },
+  { id: 'f3', a: 'INS', e: 'CAS', t: 'Cuando me equivoco en algo importante, me trato con dureza y me cuesta mucho perdonarme.' },
+  // El Inseguro
+  { id: 'f4', a: 'SEG', e: 'FRA', t: 'Cuando me comparo con personas de mi edad o de mi área, siento que voy más atrás o que soy menos capaz.' },
+  { id: 'f5', a: 'SEG', e: 'FRA', t: 'Aunque me vaya bien, a veces temo que en algún momento descubran que no soy tan bueno como creen.' },
+  { id: 'f6', a: 'SEG', e: 'DEF', t: 'En grupos nuevos me guardo partes de mí, porque me da vergüenza que me vean tal como soy.' },
+  // El Indigno
+  { id: 'f7', a: 'IND', e: 'ABA', t: 'En mis relaciones cercanas, a menudo siento que en cualquier momento la otra persona podría irse.' },
+  { id: 'f8', a: 'IND', e: 'DEF', t: 'Siento que, si alguien me conociera de verdad, con todo lo que escondo, me querría menos.' },
+  { id: 'f9', a: 'IND', e: 'PRI', t: 'Cuando he necesitado contención o que alguien me escuche de verdad, pocas veces he sentido que estaba ahí para mí.' },
+  { id: 'f10', a: 'IND', e: 'AIS', t: 'Incluso rodeado de gente, a menudo siento que soy distinto y que no termino de pertenecer.' },
+  // La Invulnerable
+  { id: 'f11', a: 'INV', e: 'INH', t: 'Siento que mostrar tristeza, miedo o necesidad me haría ver débil, incluso frente a personas de confianza.' },
+  { id: 'f12', a: 'INV', e: 'ASA', t: 'Me siento culpable cuando pongo mis necesidades antes que las de los demás.' },
+  { id: 'f13', a: 'INV', e: 'PRI', t: 'Siento que, cuando estoy frágil o necesito cuidado, no puedo contar con nadie.' },
+  // El Complaciente
+  { id: 'f14', a: 'COM', e: 'SUB', t: 'Siento que si digo lo que realmente quiero, la otra persona se va a molestar o se va a alejar de mí.' },
+  { id: 'f15', a: 'COM', e: 'SUB', t: 'Cuando algo me molesta, siento que no tengo derecho a decirlo sin arriesgar el cariño de los demás.' },
+  { id: 'f16', a: 'COM', e: 'BAP', t: 'Me quedo intranquilo si siento que alguien está molesto conmigo o que no le caigo bien.' },
+  // El Hiper-Racional
+  { id: 'f17', a: 'HIP', e: 'DES', t: 'Cuando alguien es muy amable conmigo, una parte de mí se pregunta qué querrá a cambio.' },
+  { id: 'f18', a: 'HIP', e: 'VUL', t: 'Con frecuencia me preocupa que pase algo grave: una enfermedad, un problema de dinero o un accidente.' },
+  { id: 'f19', a: 'HIP', e: 'NEG', t: 'Cuando las cosas van bien, una parte de mí ya está esperando que algo salga mal.' },
+  { id: 'f20', a: 'HIP', e: 'INH', t: 'Siento que si dejo salir del todo lo que siento, podría perder el control de mí mismo.' },
+  // El Satélite
+  { id: 'f21', a: 'SAT', e: 'DEP', t: 'Cuando tengo que resolver solo algo del día a día, como una compra importante o un trámite, siento que no voy a ser capaz.' },
+  { id: 'f22', a: 'SAT', e: 'AMA', t: 'A veces me cuesta distinguir qué quiero yo de lo que quiere la persona más importante de mi vida.' },
+  { id: 'f23', a: 'SAT', e: 'DEP', t: 'Me asusta imaginar mi vida sin alguien a mi lado que me ayude a resolver las cosas.' },
+  // El Indomable
+  { id: 'f24', a: 'DOM', e: 'GRA', t: 'Siento que algunas reglas, como horarios, filas o procedimientos, no deberían aplicarse tanto a mí.' },
+  { id: 'f25', a: 'DOM', e: 'AUT', t: 'Cuando algo se vuelve aburrido o difícil, siento una incomodidad que no tolero y necesito salir de ahí.' },
+  { id: 'f26', a: 'DOM', e: 'AUT', t: 'Cuando me siento limitado o encerrado en una rutina, siento que me ahogo y necesito escapar.' }
+];
+
+/* ---------- CONTROLES DE VALIDEZ (se mezclan con el Capítulo III) ---------- */
+const CONTROLES = [
+  // Pares de consistencia: repiten la idea de otra frase con otras palabras
+  { id: 'c1', tipo: 'consistencia', par: 'f1', a: 'INS', e: 'EIN', t: 'Rara vez quedo conforme con mi trabajo; siempre encuentro algo que corregir.' },
+  { id: 'c2', tipo: 'consistencia', par: 'f7', a: 'IND', e: 'ABA', t: 'Me cuesta creer que las personas que quiero se quedarán conmigo a largo plazo.' },
+  // Deseabilidad social: casi nadie puede responder "mucho" con honestidad
+  { id: 'c3', tipo: 'deseabilidad', t: 'Nunca, en toda mi vida, he sentido envidia de nadie.' },
+  { id: 'c4', tipo: 'deseabilidad', t: 'Jamás he dicho una mentira, ni siquiera una pequeña.' },
+  // Atención: calibración del escáner
+  { id: 'c5', tipo: 'atencion', correcta: 2, t: 'Calibración del escáner: para confirmar que sigues aquí, elige "Me representa un poco".' }
+];
+
+/* ---------- TEXTOS DE LOS CAPÍTULOS ---------- */
+const CAPITULOS = [
+  { n: 'Capítulo I', titulo: 'La oscuridad', sub: 'Lo que haces sin darte cuenta', texto: 'Vas a vivir ocho escenas. En cada una, primero elige tu reacción: lo que haces casi sin pensarlo, y si quieres, una segunda. Después irás un nivel más abajo: lo que temes en ese momento. Tu reacción muestra tu armadura; tu miedo, lo que ella protege.' },
+  { n: 'Capítulo II', titulo: 'El espejo', sub: 'Lo que juzgas en los demás', texto: 'Lo que más nos irrita en otros suele señalar lo que hemos escondido en nosotros. Aquí no hay respuestas correctas, solo reacciones honestas.' },
+  { n: 'Capítulo III', titulo: 'El foco', sub: 'La creencia que lo originó todo', texto: 'Estás cerca de la luz. Lee cada frase y responde qué tanto te describe hoy, no qué tanto te describía antes.' }
+];
+
+</script>
+<script>
+{
+/* ================================================================
+   EL ESCÁNER DEL CONTINUO — MOTOR
+   ================================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const stage = $('#stage');
+const app = $('#app');
+
+/* ---------- utilidades ---------- */
+function barajar(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const norm = v => (v - 1) / 5;            // escala 1–6 → 0–1
+const media = arr => arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0;
+const pct = x => Math.round(x * 100);
+
+/* ---------- iconos ---------- */
+const ICO = {
+  aplauso: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  mensaje: '<path d="M4 5h16v11H10l-6 4z"/><path d="M8 10h8M8 13h5"/>',
+  escenario: '<path d="M3 20h18M6 20v-5h12v5M12 4l-5 11M12 4l5 11"/>',
+  grieta: '<path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/><path d="M12.5 8.5l-2 3 3 1.5-2 3"/>',
+  calendario: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  bifurcacion: '<path d="M12 21v-7M12 14 6.5 6.5M12 14l5.5-7.5M4.5 8.5l2-2 2 2M15.5 8.5l2-2 2 2"/>',
+  taza: '<path d="M5 9h11v4.5A5.5 5.5 0 0 1 10.5 19h0A5.5 5.5 0 0 1 5 13.5z"/><path d="M16 10.5h1.5a2.25 2.25 0 0 1 0 4.5H16M9 3.5v2.5M12 3.5v2.5"/>',
+  mesa: '<path d="M3 11h18M6 11v8M18 11v8"/><circle cx="8.5" cy="6.5" r="2"/><circle cx="15.5" cy="6.5" r="2"/>'
+};
+const ICO_ESPEJO = {
+  INS: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  SEG: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  IND: '<path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',
+  INV: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  COM: '<path d="M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9a1.5 1.5 0 0 1 3 0v4.5A7.5 7.5 0 0 1 11.5 21h0A5.5 5.5 0 0 1 6 15.5V11a1.5 1.5 0 0 1 3 0"/>',
+  HIP: '<path d="M12 21V5M6 11l6-6 6 6"/><path d="M5 21h14"/>',
+  SAT: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  DOM: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>'
+};
+const svgIco = (p, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${p}</svg>`;
+
+/* ---------- el continuo (farol + figura) ---------- */
+const FAROL = `<svg class="farol" viewBox="0 0 40 120" aria-hidden="true" style="overflow:visible">
+  <circle cx="20" cy="17" r="20" fill="rgba(242,200,121,.16)"/><circle cx="20" cy="17" r="10" fill="rgba(242,200,121,.28)"/>
+  <rect x="18.6" y="24" width="2.8" height="96" rx="1" fill="#2b2445"/><path d="M13 9h14l-2 15H15z" fill="#2b2445"/>
+  <ellipse cx="20" cy="17" rx="4.6" ry="5" fill="#ffe8b8"/><rect x="11" y="6" width="18" height="3.4" rx="1.5" fill="#2b2445"/></svg>`;
+const FIGURA = `<svg viewBox="0 0 24 64" aria-hidden="true"><g fill="#04030a" stroke="rgba(242,200,121,.32)" stroke-width=".7">
+  <circle cx="12" cy="7" r="5.2"/><path d="M5 18c0-3 3-5 7-5s7 2 7 5l-1 20h-3l-.6 24h-4.8L9 38H6z"/></g></svg>`;
+function estrellas(n, seed) {
+  let s = seed, out = '';
+  const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < n; i++) out += `<circle cx="${(r() * 100).toFixed(1)}%" cy="${(r() * 100).toFixed(1)}%" r="${(0.5 + r() * 1.1).toFixed(2)}" fill="rgba(210,200,255,${(0.25 + r() * 0.55).toFixed(2)})"/>`;
+  return out;
+}
+const ESTRELLAS_CONT = estrellas(26, 7);
+function continuo({ x = 80, brillo = 0, izq = '', der = '', id = '' } = {}) {
+  return `<div class="continuo" ${id ? `id="${id}"` : ''} style="--x:${x}%;--brillo:${brillo}" role="img" aria-label="Un farol a la izquierda ilumina una calle; una figura humana está en el camino entre la luz y la oscuridad.">
+    <div class="luz"></div><svg class="estrellas" aria-hidden="true">${ESTRELLAS_CONT}</svg><div class="cono"></div><div class="charco"></div>
+    ${FAROL}<div class="suelo"></div><div class="figura">${FIGURA}</div>
+    ${izq ? `<span class="rotulo izq">${izq}</span>` : ''}${der ? `<span class="rotulo der">${der}</span>` : ''}</div>`;
+}
+$('#cielo').innerHTML = `<svg aria-hidden="true">${estrellas(90, 3)}</svg>`;
+$('#camino').innerHTML = continuo({ id: 'cont-juego', x: 88, izq: 'El foco', der: 'La oscuridad' });
+
+/* ---------- estado ---------- */
+let S;
+function nuevoEstado() {
+  const focoMix = barajar([...FOCO, ...CONTROLES.filter(c => c.tipo !== 'atencion')]);
+  focoMix.splice(14, 0, CONTROLES.find(c => c.tipo === 'atencion'));
+  const flujo = [
+    { t: 'cap', i: 0 },
+    ...barajar(ESCENAS).map(e => ({ t: 'escena', e })),
+    { t: 'cap', i: 1 },
+    ...barajar(PROYECCION).map(it => ({ t: 'likert', it, cap: 1 })),
+    ...ESPEJO_PASOS.map((p, i) => ({ t: 'espejo', p, i })),
+    { t: 'cap', i: 2 },
+    ...focoMix.map(it => ({ t: 'likert', it, cap: 2 })),
+    { t: 'cierre' }
+  ];
+  return { flujo, paso: 0, r: {}, escenas: {}, miedos: {}, espejo: {}, desempate: null, ordenOp: {}, ordenMiedo: {} };
+}
+const medibles = () => S.flujo.filter(f => f.t !== 'cap' && f.t !== 'cierre').length;
+const hechos = () => S.flujo.slice(0, S.paso).filter(f => f.t !== 'cap' && f.t !== 'cierre').length;
+
+/* ---------- transiciones ---------- */
+let bloqueo = false;
+function pintar(html, { juego = true, despues } = {}) {
+  stage.classList.remove('in');
+  stage.classList.add('out');
+  setTimeout(() => {
+    stage.classList.remove('out');
+    app.classList.toggle('en-juego', juego);
+    stage.innerHTML = html;
+    if (despues) despues();
+    window.scrollTo({ top: 0 });
+    requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('in')));
+    const foco = stage.querySelector('[data-foco]');
+    if (foco) foco.focus({ preventScroll: true });
+    bloqueo = false;
+  }, stage.innerHTML ? 200 : 0);
+}
+function hud() {
+  const f = S.flujo[S.paso];
+  const capIdx = f.t === 'cap' ? f.i : f.t === 'escena' ? 0 : f.t === 'espejo' ? 1 : (f.cap ?? 2);
+  const c = CAPITULOS[capIdx];
+  $('#hud-cap').innerHTML = `${c.n}: <b>${c.titulo}</b>`;
+  const tot = medibles(), h = hechos();
+  $('#hud-n').textContent = `${Math.min(h + (f.t === 'cap' ? 0 : 1), tot)} de ${tot}`;
+  // resistencia del ego: baja a medida que la persona se reconoce en las frases
+  const vals = Object.entries(S.r).filter(([k]) => !k.startsWith('c')).map(([, v]) => norm(v));
+  const egoTxt = $('#ego-v'), egoBar = $('#ego-i');
+  if (vals.length < 3) { egoTxt.textContent = '…'; egoBar.style.width = '100%'; }
+  else { const res = Math.round(100 - media(vals) * 100); egoTxt.textContent = res + '%'; egoBar.style.width = res + '%'; }
+  // camino del continuo
+  const prog = h / tot;
+  const cont = $('#cont-juego');
+  cont.style.setProperty('--x', (88 - 70 * prog).toFixed(1) + '%');
+  cont.style.setProperty('--brillo', prog.toFixed(2));
+}
+function avanzar() { if (S.paso < S.flujo.length - 1) { S.paso++; render(); } }
+function retroceder() { if (S.paso > 0) { S.paso--; render(); } }
+
+/* ---------- pantallas ---------- */
+function render() {
+  const f = S.flujo[S.paso];
+  hud();
+  if (f.t === 'cap') return pCapitulo(f.i);
+  if (f.t === 'escena') return pEscena(f.e);
+  if (f.t === 'likert') return pLikert(f.it);
+  if (f.t === 'espejo') return pEspejo(f.i);
+  if (f.t === 'cierre') return pCierre();
+}
+const btnVolver = () => `<button class="volver rv" style="--d:8" data-volver ${S.paso === 0 ? 'hidden' : ''}>Volver a la anterior</button>`;
+
+function pLanding() {
+  pintar(`<div class="col ancha">
+    <p class="marca rv">El Escáner del Continuo</p>
+    <h1 class="titulo rv" style="--d:1">Tu vida visible está siendo dirigida por una identidad invisible.</h1>
+    <p class="lead rv" style="--d:2">Este escáner recorre tus reacciones, tus juicios y tus creencias más profundas para revelar el arquetipo de sombra que hoy guía tus decisiones, y los esquemas que lo sostienen.</p>
+    <div class="hero-escena rv" style="--d:3;margin-top:30px">${continuo({ x: 86, brillo: 0.15, izq: 'El foco', der: 'Tú, hoy' })}</div>
+    <div class="acciones rv" style="--d:4"><button class="btn" data-ir="acuerdo" data-foco>Iniciar el escaneo</button>
+    <span class="chico">8 escenas y 42 preguntas en 3 capítulos. Entre 12 y 15 minutos.</span></div>
+  </div>`, { juego: false });
+}
+function pAcuerdo() {
+  pintar(`<div class="col">
+    <p class="marca rv">Antes de entrar</p>
+    <h1 class="titulo rv" style="--d:1">Este no es un test de internet para inflar tu ego.</h1>
+    <div class="trueque rv" style="--d:2" aria-label="Intercambio: entre 12 y 15 minutos de tu tiempo a cambio de algo que durará para siempre">
+      <div><b>12–15 min</b><span>de tu tiempo</span></div><i aria-hidden="true">→</i>
+      <div class="oro"><b>∞</b><span>algo que te acompañará para siempre</span></div></div>
+    <div class="cuerpo rv" style="--d:3">
+      <p>Para darte una lectura real, vamos a entrar en el espacio más <strong>seguro</strong>, pero también más <strong>incómodo</strong>, en el que has estado.</p>
+      <p>Te prometemos respeto absoluto. A cambio, necesitamos <strong>honestidad brutal</strong>: responde lo que haces, no lo que te gustaría hacer.</p>
+      <p>¿Estás listo para ver lo que has estado ocultando de ti?</p></div>
+    <div class="acciones rv" style="--d:4"><button class="btn" data-ir="iniciar" data-foco>Sí, estoy listo para la verdad</button>
+      <button class="btn btn-sec" data-ir="landing">No, prefiero seguir igual</button></div>
+  </div>`, { juego: false });
+}
+function pCapitulo(i) {
+  const c = CAPITULOS[i];
+  pintar(`<div class="col">
+    <p class="cap-n rv">${c.n}</p>
+    <h1 class="titulo rv" style="--d:1">${c.titulo}</h1>
+    <p class="cap-sub rv" style="--d:2">${c.sub}</p>
+    <p class="cuerpo rv" style="--d:3;margin-top:22px">${c.texto}</p>
+    <div class="acciones rv" style="--d:4"><button class="btn" data-sig data-foco>${i === 0 ? 'Entrar a la primera escena' : 'Continuar'}</button></div>
+    ${btnVolver()}
+  </div>`);
+}
+function pEscena(e) {
+  const orden = S.ordenOp[e.id] || (S.ordenOp[e.id] = barajar(e.opciones));
+  const ordenM = S.ordenMiedo[e.id] || (S.ordenMiedo[e.id] = barajar(Object.keys(e.miedos)));
+  pintar(`<div class="col">
+    <div class="tarjeta situacion rv"><div class="ico">${svgIco(ICO[e.icono])}</div>
+      <div><p class="etiqueta">La escena</p><p>${e.situacion}</p></div></div>
+    <div id="fase-reac">
+      <p class="pregunta rv" style="--d:1" id="q-${e.id}" aria-live="polite"></p>
+      <div class="opciones" role="group" aria-labelledby="q-${e.id}">
+        ${orden.map((o, i) => `<button class="op rv" style="--d:${2 + i}" data-op="${o.a}" ${i === 0 ? 'data-foco' : ''}><span class="k" data-n="${i + 1}">${i + 1}</span><span>${o.t}</span></button>`).join('')}
+      </div>
+      <div class="acciones-escena rv" style="--d:6"><button class="btn btn-sec" data-ninguna hidden>Ninguna otra me representa</button><button class="btn btn-sec" data-nada>Ninguna se parece a lo que haría</button></div>
+    </div>
+    <div id="fase-miedo" hidden>
+      <div class="resumen"><div id="resumen-txt"></div><button class="btn btn-sec" data-cambiar>Cambiar mi reacción</button></div>
+      <p class="pregunta pregunta-miedo" id="qm-${e.id}">Ahora baja un nivel: debajo de esa reacción, ¿qué es lo que temes en el fondo?</p>
+      <div class="opciones" role="group" aria-labelledby="qm-${e.id}">
+        ${ordenM.map((k, i) => `<button class="op op-miedo" data-miedo="${k}"><span class="k" data-n="${i + 1}">${i + 1}</span><span>${e.miedos[k]}</span></button>`).join('')}
+      </div>
+      <div class="acciones-escena"><button class="btn btn-sec" data-sinmiedo>Ninguna de estas</button><button class="btn" data-sig hidden>Continuar</button></div>
+    </div>${btnVolver()}</div>`, { despues: () => actualizarEscena(e.id) });
+}
+/* estado de la escena: 1) reacción (1.ª y 2.ª) = armadura; 2) miedo = la herida que protege */
+function actualizarEscena(id, enfocar) {
+  const e = ESCENAS.find(x => x.id === id);
+  const st = S.escenas[id] || {};
+  const reacOk = st.p1 !== undefined && st.p2 !== undefined;
+  const miedo = S.miedos[id];
+  stage.querySelectorAll('#fase-reac .op').forEach(o => {
+    const k = o.dataset.op, rank = st.p1 === k ? '1' : st.p2 === k ? '2' : '';
+    o.dataset.rank = rank;
+    o.setAttribute('aria-pressed', rank ? 'true' : 'false');
+    const badge = o.querySelector('.k');
+    badge.textContent = rank === '1' ? '1.ª' : rank === '2' ? '2.ª' : badge.dataset.n;
+  });
+  const q = stage.querySelector('#fase-reac .pregunta');
+  if (q) q.textContent = !st.p1 ? '¿Cuál es tu primera reacción, la que aparece antes de pensarlo?'
+    : '¿Y cuál viene en segundo lugar? Si ninguna otra te representa, puedes saltarla.';
+  const ning = stage.querySelector('[data-ninguna]');
+  if (ning) ning.hidden = !st.p1;
+  const nada = stage.querySelector('[data-nada]');
+  if (nada) nada.hidden = !!st.p1;
+  const fr = $('#fase-reac'), fm = $('#fase-miedo');
+  if (!fr || !fm) return;
+  fr.hidden = !!reacOk; fm.hidden = !reacOk;
+  if (reacOk) {
+    const t = k => e.opciones.find(o => o.a === k).t;
+    $('#resumen-txt').innerHTML = st.p1 ? `<p><b>1.ª reacción:</b> ${t(st.p1)}</p>${st.p2 ? `<p><b>2.ª reacción:</b> ${t(st.p2)}</p>` : ''}` : '<p>Ninguna de las reacciones se parecía a lo que harías.</p>';
+    stage.querySelectorAll('.op-miedo').forEach(o => {
+      const on = miedo === o.dataset.miedo;
+      o.dataset.rank = on ? '1' : '';
+      o.setAttribute('aria-pressed', on);
+    });
+    stage.querySelector('[data-sig]').hidden = miedo === undefined;
+    if (enfocar) {
+      fm.classList.remove('aparece'); void fm.offsetWidth; fm.classList.add('aparece');
+      fm.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      stage.querySelector('.op-miedo')?.focus({ preventScroll: true });
+    }
+  }
+}
+function pLikert(it) {
+  const v = S.r[it.id];
+  const esc = it.juicio ? ESCALA_JUICIO : ESCALA;
+  pintar(`<div class="col">
+    <p class="etiqueta rv">${it.cap === 1 || PROYECCION.includes(it) ? 'Lo que juzgas' : 'Lo que crees en el fondo'}</p>
+    <p class="frase rv" style="--d:1" id="q-${it.id}">${it.t}${it.juicio ? ` <span class="juicio">${it.juicio}</span>` : ''}</p>
+    ${it.juicio ? '<p class="chico rv" style="--d:1;margin-top:10px">¿Qué tan de acuerdo estás con ese pensamiento, aunque no lo digas en voz alta?</p>' : ''}
+    <div class="escala rv" style="--d:2" role="radiogroup" aria-labelledby="q-${it.id}">
+      ${esc.map((txt, i) => `<button class="pt" style="--i:${i}" role="radio" data-v="${i + 1}" aria-label="${txt}" aria-checked="${v === i + 1}" aria-pressed="${v === i + 1}" ${i === 0 ? 'data-foco' : ''}></button>`).join('')}
+    </div>
+    <div class="polos rv" style="--d:2"><span>${esc[0]}</span><span>${esc[5]}</span></div>
+    <p class="lectura rv" style="--d:3" aria-live="polite" id="lectura">${v ? esc[v - 1] : ''}</p>
+    ${btnVolver()}</div>`);
+}
+function pEspejo(i) {
+  const paso = ESPEJO_PASOS[i];
+  const actual = S.espejo[paso.id];
+  pintar(`<div class="col ancha">
+    <p class="etiqueta rv">El espejo, ${i + 1} de 3</p>
+    <h2 class="frase rv" style="--d:1" id="q-esp">${paso.pregunta}</h2>
+    <p class="chico rv" style="--d:1;margin-top:8px">${paso.ayuda}</p>
+    <div class="espejo" role="group" aria-labelledby="q-esp">
+      ${ORDEN.map((k, j) => {
+        const pj = ARQUETIPOS[k].espejo;
+        const bloqueado = paso.id === 'rechazo2' && S.espejo.rechazo1 === k;
+        return `<button class="pj rv" style="--d:${2 + (j % 4)}" data-pj="${k}" aria-pressed="${actual === k}" ${bloqueado ? 'disabled' : ''} ${j === 0 ? 'data-foco' : ''}>
+          ${svgIco(ICO_ESPEJO[k])}<b>${pj.nombre}</b><span>${pj.desc}</span>${bloqueado ? '<span class="marca-sel">Tu primera elección</span>' : ''}</button>`;
+      }).join('')}
+    </div>${btnVolver()}</div>`);
+}
+function pCierre() {
+  const res = calcular();
+  if (res.empate && !S.desempate) return pDesempate(res);
+  pDecodificando();
+}
+function pDesempate(res) {
+  const [a, b] = barajar([res.ranking[0].k, res.ranking[1].k]);
+  pintar(`<div class="col">
+    <p class="cap-n rv">Una última señal</p>
+    <h1 class="titulo rv" style="--d:1;font-size:clamp(28px,5vw,40px)">Dos patrones están casi empatados en ti.</h1>
+    <p class="cuerpo rv" style="--d:2;margin-top:16px">Para afinar la lectura, elige la frase que se parece más a tu vida hoy.</p>
+    <div class="opciones" style="margin-top:22px">
+      ${[a, b].map((k, i) => `<button class="op rv" style="--d:${3 + i}" data-des="${k}" ${i === 0 ? 'data-foco' : ''}><span class="k">${i + 1}</span><span>${ARQUETIPOS[k].desempate}</span></button>`).join('')}
+    </div>${btnVolver()}</div>`);
+}
+function pDecodificando() {
+  app.classList.remove('en-juego');
+  pintar(`<div class="col deco">
+    <div class="orbe rv" aria-hidden="true">${svgIco('<circle cx="12" cy="12" r="10.5" stroke-dasharray="2 3"/><circle cx="12" cy="12" r="8" stroke-dasharray="10 6" opacity=".6"/>', 'style="color:var(--farol)"')}</div>
+    <p class="titulo rv" style="--d:1;font-size:clamp(26px,5vw,38px)">Tu patrón está emergiendo</p>
+    <p class="deco-linea rv" style="--d:2" id="deco-l" aria-live="polite">Cruzando tus escenas con tus juicios</p>
+    <div class="deco-barra rv" style="--d:3"><i id="deco-i"></i></div>
+  </div>`, { juego: false });
+  const lineas = ['Cruzando tus escenas con tus juicios', 'Midiendo la distancia hasta tu foco', 'Identificando tus esquemas activos', 'Ubicando tu lugar en el continuo'];
+  let n = 0;
+  setTimeout(() => { const i = $('#deco-i'); if (i) i.style.width = '100%'; }, 320);
+  const iv = setInterval(() => { n++; const l = $('#deco-l'); if (l && lineas[n]) l.textContent = lineas[n]; }, 900);
+  setTimeout(() => { clearInterval(iv); pResultado(calcular()); }, 3800);
+}
+
+/* ---------- puntuación ----------
+   SOMBRA (la herida): creencias del foco + proyección + miedos de las escenas.
+   ARMADURA (la defensa): reacciones de las escenas (1.ª = 1 punto, 2.ª = 0,5). */
+function calcular() {
+  const W = CONFIG.pesos, r = S.r;
+  const items = [...FOCO, ...CONTROLES.filter(c => c.tipo === 'consistencia')];
+  const res = {};
+  ORDEN.forEach(k => {
+    const foco = media(items.filter(it => it.a === k && r[it.id]).map(it => norm(r[it.id])));
+    const veces = ESCENAS.filter(e => e.opciones.some(o => o.a === k)).length;
+    const armadura = Object.values(S.escenas).reduce((acc, st) => acc + (st.p1 === k ? 1 : 0) + (st.p2 === k ? 0.5 : 0), 0) / veces;
+    const miedo = Object.values(S.miedos).filter(m => m === k).length / veces;
+    const pi = PROYECCION.find(p => p.a === k);
+    const pLik = r[pi.id] ? norm(r[pi.id]) : 0;
+    const E = S.espejo;
+    let pts = (E.rechazo1 === k ? 3 : 0) + (E.rechazo2 === k ? 1.5 : 0) + (E.anhelo === k ? 2.5 : 0);
+    if (E.anhelo === k && (E.rechazo1 === k || E.rechazo2 === k)) pts += 1; // lo que rechazo es lo que anhelo
+    const espejo = Math.min(pts / 6.5, 1);
+    const proyeccion = 0.5 * pLik + 0.5 * espejo;
+    const total = 100 * (W.foco * foco + W.proyeccion * proyeccion + W.miedo * miedo);
+    res[k] = { k, foco, proyeccion, miedo, armadura, total };
+  });
+  const ordenar = () => ORDEN.map(k => res[k]).sort((a, b) => b.total - a.total || ORDEN.indexOf(a.k) - ORDEN.indexOf(b.k));
+  let ranking = ordenar();
+  const margen = ranking[0].total - ranking[1].total;
+  // desempate: la frase elegida decide entre las dos primeras sombras
+  if (S.desempate && ranking[1].k === S.desempate) { res[S.desempate].total = ranking[0].total + 1; ranking = ordenar(); }
+  const sombra = ranking[0].k;
+  const armaduras = ORDEN.map(k => res[k]).sort((a, b) => b.armadura - a.armadura || (a.k === sombra) - (b.k === sombra) || ORDEN.indexOf(a.k) - ORDEN.indexOf(b.k));
+  const esquemas = {};
+  Object.keys(ESQUEMAS).forEach(e => { esquemas[e] = media(items.filter(it => it.e === e && r[it.id]).map(it => norm(r[it.id]))); });
+  const incons = CONTROLES.filter(c => c.tipo === 'consistencia' && r[c.id] && r[c.par] && Math.abs(r[c.id] - r[c.par]) >= 3).length;
+  const desea = media(CONTROLES.filter(c => c.tipo === 'deseabilidad' && r[c.id]).map(c => r[c.id]));
+  const at = CONTROLES.find(c => c.tipo === 'atencion');
+  const atencionOk = !r[at.id] || r[at.id] === at.correcta + 1;
+  return { res, ranking, armaduras, margen, empate: margen < CONFIG.margenDominante, esquemas, incons, desea, atencionOk };
+}
+
+/* ---------- resultado ---------- */
+const nivel = x => x >= 0.7 ? 'Muy activo' : x >= 0.5 ? 'Activo' : x >= 0.3 ? 'Presente' : 'Latente';
+function pResultado(R) {
+  const top = R.ranking[0], A = ARQUETIPOS[top.k], seg = R.ranking[1], B = ARQUETIPOS[seg.k];
+  const arm = R.armaduras[0], AR = ARQUETIPOS[arm.k], mismaCara = arm.k === top.k;
+  const doms = A.dominios.map(d => DOMINIOS[d]);
+  const af = AFRONTAMIENTO[A.afrontamiento];
+  const topEsq = Object.entries(R.esquemas).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const avisos = [];
+  if (R.desea >= 4.5) avisos.push('Tus respuestas muestran cierta tendencia a presentarte en tu mejor versión. Es muy humano. Si algo de esta lectura te parece exagerado, vuelve a leerlo despacio: a veces lo que más rechazamos es lo más cierto.');
+  if (R.incons > 0 || !R.atencionOk) avisos.push('Algunas respuestas no coinciden entre sí. La lectura sigue siendo válida, pero si respondiste rápido vale la pena repetir el escaneo con calma.');
+  if (top.total < 35) avisos.push('Tus puntajes son bajos en general. Puede que hoy estés en un momento de mucha claridad, o que una parte de ti haya preferido no mirar. Ambas posibilidades merecen atención.');
+  const video = CONFIG.videos[top.k];
+  const capas = [
+    ['El foco: la carencia raíz', A.foco],
+    ['La conducta en la oscuridad', A.oscuridad],
+    ['El mecanismo de proyección', A.proyeccion],
+    [`La sombra iluminada: ${A.sombraTitulo}`, A.sombra],
+    ['La clave de integración', A.integracion]
+  ];
+  pintar(`<div class="res">
+    <header class="res-head">
+      <p class="res-pre rv">Tu sombra dominante</p>
+      <h1 class="res-nombre rv" style="--d:1">${A.nombre}</h1>
+      <p class="res-epi rv" style="--d:2">${A.epiteto}</p>
+      ${A.nuevo ? '<span class="res-nuevo rv" style="--d:2">Arquetipo del dominio ' + doms[0].nombre.toLowerCase() + '</span>' : ''}
+    </header>
+    <div class="res-escena rv" style="--d:3">${continuo({ x: (A.figX * 100).toFixed(0), brillo: 0.35, izq: 'Tu foco: ' + A.sombraTitulo.toLowerCase(), der: 'Donde vives hoy' })}
+      <p class="pie-escena">La distancia entre la figura y la luz representa qué tan lejos está este patrón de su necesidad original.</p></div>
+    ${A.nota ? `<p class="chico rv" style="--d:3;text-align:center">${A.nota}</p>` : ''}
+
+    <section class="bloque armadura rv" style="--d:4">
+      <p class="arm-pre">Tu armadura</p>
+      <h2>${mismaCara ? `${AR.nombre}, también por fuera` : AR.nombre}</h2>
+      <p class="arm-def">${AR.armadura}</p>
+      <p>${mismaCara
+        ? `En tu caso, la forma en que te proteges y la herida que proteges tienen el mismo rostro. Por eso este patrón es muy visible, para ti y para los demás: lo que haces confirma lo que sientes.`
+        : `Esta es la forma en que tu psiquis aprendió a protegerse, y probablemente es lo primero que los demás ven de ti. Pero no es tu sombra: es lo que la cubre. Debajo de ${AR.nombre} vive ${A.nombre}. ${A.corto}`}</p>
+      <div class="arm-medidor"><span>Fuerza de la armadura en tus escenas</span><div class="medidor"><i style="width:${Math.max(pct(arm.armadura), 3)}%"></i></div><em>${pct(arm.armadura)}</em></div>
+    </section>
+
+    <section class="bloque rv" style="--d:4">
+      <h2>Los esquemas que lo sostienen</h2>
+      <p class="lectura-txt" style="color:var(--bruma);margin-bottom:16px">Un arquetipo es la forma visible de uno o más <strong style="color:var(--tinta)">esquemas desadaptativos tempranos</strong>: creencias que se formaron en la infancia cuando una necesidad emocional básica no fue cubierta. Estos son los tuyos, con la intensidad que mostraron tus respuestas.</p>
+      <div class="esq">${A.esquemas.map(e => { const E = ESQUEMAS[e], v = R.esquemas[e]; return `<div class="esq-fila">
+        <div class="esq-top"><b>${E.clinico}</b><em>${nivel(v)}</em></div>
+        <p class="esq-cre">${E.sombra}: "${E.creencia}"</p>
+        <div class="medidor" role="img" aria-label="Intensidad ${pct(v)} de 100"><i style="width:${Math.max(pct(v), 3)}%"></i></div></div>`; }).join('')}</div>
+      <div class="ficha">
+        <div><small>Dominio</small><p><b>${doms.map(d => d.nombre).join(' y ')}</b></p></div>
+        <div><small>Necesidad no cubierta</small><p>${doms[0].necesidad}</p></div>
+        <div><small>Estilo de afrontamiento</small><p><b>${af.nombre}.</b> ${af.desc}</p></div>
+        <div><small>Fuerza del patrón</small><p><b>${Math.round(top.total)} de 100.</b> ${R.margen >= CONFIG.margenSecundario ? 'Claramente dominante sobre los demás.' : 'Convive con un segundo patrón muy presente.'}</p></div>
+      </div>
+    </section>
+
+    <section class="bloque rv" style="--d:5">
+      <h2>Lo que este patrón dice de ti</h2>
+      ${capas.map(([t, txt], i) => `<div class="capa"><span class="num">${i + 1}</span><h3>${t}</h3><p>${txt}</p></div>`).join('')}
+      <div class="cita"><p>"${A.frase}"</p><small>La frase que abre la puerta. Léela en voz alta y observa qué sientes.</small></div>
+    </section>
+
+    ${video ? `<section class="bloque"><h2>Un mensaje para ti</h2><div class="video"><iframe src="${video}" title="Mensaje de tu mentora" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div></section>` : ''}
+
+    <section class="bloque">
+      <h2>Tu segundo patrón</h2>
+      <div class="secundario"><span class="pct">${Math.round(seg.total)}</span><div><b>${B.nombre}</b><p>${B.corto} ${R.margen < CONFIG.margenSecundario ? 'Está muy cerca de tu arquetipo dominante: es probable que se activen juntos.' : 'Aparece con menos fuerza, pero también forma parte de tu mapa.'}</p></div></div>
+    </section>
+
+    <section class="bloque">
+      <h2>Tu mapa completo</h2>
+      <h3>Sombras: lo que hay debajo</h3>
+      <div class="mapa" style="margin-top:10px">${R.ranking.map(x => `<div class="mapa-fila ${x.k === top.k ? 'yo' : ''}"><span>${ARQUETIPOS[x.k].nombre}</span><div class="medidor"><i style="width:${Math.max(Math.round(x.total), 2)}%"></i></div><em>${Math.round(x.total)}</em></div>`).join('')}</div>
+      <h3 style="margin-top:28px">Armaduras: cómo te proteges</h3>
+      <div class="mapa" style="margin-top:10px">${R.armaduras.map(x => `<div class="mapa-fila ${x.k === arm.k ? 'yo' : ''}"><span>${ARQUETIPOS[x.k].nombre}</span><div class="medidor"><i style="width:${Math.max(pct(x.armadura), 2)}%"></i></div><em>${pct(x.armadura)}</em></div>`).join('')}</div>
+      <h3 style="margin-top:28px">Tus cinco esquemas más activos</h3>
+      <div class="mapa" style="margin-top:10px">${topEsq.map(([e, v]) => `<div class="mapa-fila"><span title="${ESQUEMAS[e].clinico}">${ESQUEMAS[e].clinico}</span><div class="medidor"><i style="width:${Math.max(pct(v), 2)}%"></i></div><em>${pct(v)}</em></div>`).join('')}</div>
+      <details class="todos"><summary>Ver los 18 esquemas por dominio</summary><div class="dom">
+        ${Object.entries(DOMINIOS).map(([dk, D]) => `<h4>${D.nombre}</h4>${Object.entries(ESQUEMAS).filter(([, E]) => E.dominio === dk).map(([e, E]) => `<div class="mapa-fila" style="margin-bottom:6px"><span title="${E.clinico}">${E.clinico}</span><div class="medidor"><i style="width:${Math.max(pct(R.esquemas[e]), 2)}%"></i></div><em>${pct(R.esquemas[e])}</em></div>`).join('')}`).join('')}
+      </div></details>
+      ${avisos.map(a => `<p class="aviso">${a}</p>`).join('')}
+    </section>
+
+    <section class="cierre">
+      <h2>Ver tu patrón es el primer paso. Integrarlo es el trabajo.</h2>
+      <p>La Fase 1 es un proceso guiado de trabajo de sombra para que ${A.nombre} deje de decidir por ti desde la oscuridad.</p>
+      <a class="btn" href="${CONFIG.ctaUrl}" target="_blank" rel="noopener">${CONFIG.ctaLabel}</a>
+    </section>
+
+    <p class="legal">Este escáner es una herramienta de autoconocimiento basada en la teoría de los esquemas de Jeffrey Young y en el concepto junguiano de sombra. No es un diagnóstico psicológico ni reemplaza una evaluación profesional. Si algo de lo que leíste te remueve con mucha intensidad, conversarlo con un profesional de la salud mental puede ayudarte.</p>
+    <div style="text-align:center;margin-bottom:30px"><button class="btn btn-sec" data-ir="reiniciar">Hacer el escaneo de nuevo</button></div>
+  </div>`, { juego: false });
+  // integración con el funnel (CRM, píxel, email): escuchar este evento en la página que aloje el test
+  try {
+    document.dispatchEvent(new CustomEvent('escaner:resultado', { detail: {
+      arquetipo: top.k, nombre: A.nombre, secundario: seg.k, armadura: arm.k,
+      puntajes: Object.fromEntries(R.ranking.map(x => [x.k, Math.round(x.total)])),
+      esquemas: Object.fromEntries(Object.entries(R.esquemas).map(([e, v]) => [e, pct(v)])),
+      validez: { inconsistencias: R.incons, deseabilidad: R.desea, atencion: R.atencionOk },
+      capas: Object.fromEntries(R.ranking.map(x => [x.k, { foco: pct(x.foco), proyeccion: pct(x.proyeccion), miedo: pct(x.miedo), armadura: pct(x.armadura) }]))
+    } }));
+  } catch (e) {}
+}
+
+/* ---------- eventos ---------- */
+stage.addEventListener('click', ev => {
+  const b = ev.target.closest('button,a');
+  if (!b || bloqueo) return;
+  if (b.dataset.volver !== undefined) return retroceder();
+  if (b.dataset.ir === 'acuerdo') return pAcuerdo();
+  if (b.dataset.ir === 'landing') return pLanding();
+  if (b.dataset.ir === 'iniciar' || b.dataset.ir === 'reiniciar') { S = nuevoEstado(); return render(); }
+  if (b.dataset.sig !== undefined) return avanzar();
+  const f = S && S.flujo[S.paso];
+  if (f?.t === 'escena') {
+    const id = f.e.id, st = S.escenas[id] || {};
+    if (b.dataset.cambiar !== undefined) { delete S.escenas[id]; delete S.miedos[id]; actualizarEscena(id); stage.querySelector('#fase-reac .op')?.focus(); return; }
+    if (b.dataset.miedo || b.dataset.sinmiedo !== undefined) {
+      bloqueo = true; S.miedos[id] = b.dataset.miedo || null; actualizarEscena(id);
+      return setTimeout(avanzar, 380);
+    }
+    if (b.dataset.nada !== undefined) {
+      S.escenas[id] = { p1: null, p2: null };
+      return setTimeout(() => actualizarEscena(id, true), 150);
+    }
+    if (b.dataset.ninguna !== undefined) {
+      if (!st.p1) return;
+      S.escenas[id] = { p1: st.p1, p2: null };
+      return setTimeout(() => actualizarEscena(id, true), 200);
+    }
+    if (b.dataset.op) {
+      const k = b.dataset.op;
+      if (!st.p1) { S.escenas[id] = { p1: k }; return actualizarEscena(id); }        // primera reacción
+      if (k === st.p1) { delete S.escenas[id]; return actualizarEscena(id); }          // deshacer la primera
+      S.escenas[id] = { p1: st.p1, p2: k }; actualizarEscena(id);                      // segunda reacción
+      return setTimeout(() => actualizarEscena(id, true), 380);
+    }
+  }
+  if (b.dataset.v && f?.t === 'likert') {
+    bloqueo = true;
+    const v = +b.dataset.v;
+    S.r[f.it.id] = v;
+    stage.querySelectorAll('.pt').forEach(p => { const on = +p.dataset.v === v; p.setAttribute('aria-pressed', on); p.setAttribute('aria-checked', on); });
+    $('#lectura').textContent = (f.it.juicio ? ESCALA_JUICIO : ESCALA)[v - 1];
+    hud();
+    return setTimeout(avanzar, 360);
+  }
+  if (b.dataset.pj && f?.t === 'espejo') {
+    bloqueo = true;
+    S.espejo[f.p.id] = b.dataset.pj;
+    if (f.p.id === 'rechazo1' && S.espejo.rechazo2 === b.dataset.pj) delete S.espejo.rechazo2;
+    stage.querySelectorAll('.pj').forEach(o => o.setAttribute('aria-pressed', o === b));
+    return setTimeout(avanzar, 380);
+  }
+  if (b.dataset.des) { bloqueo = true; S.desempate = b.dataset.des; return setTimeout(pDecodificando, 300); }
+});
+document.addEventListener('keydown', ev => {
+  if (!S || bloqueo || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const n = +ev.key;
+  if (!n) return;
+  const f = S.flujo[S.paso];
+  const sel = f?.t === 'escena' ? ($('#fase-miedo')?.hidden === false ? '#fase-miedo .op' : '#fase-reac .op') : f?.t === 'likert' ? '.pt' : null;
+  if (!sel) return;
+  const btns = stage.querySelectorAll(sel);
+  if (btns[n - 1]) btns[n - 1].click();
+});
+
+pLanding();
+}
+
+</script>
+</body>
+</html>
