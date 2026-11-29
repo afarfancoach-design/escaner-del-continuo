@@ -290,6 +290,27 @@ details.todos summary:hover{color:var(--tinta)}
 @media(max-width:520px){.arm-medidor{grid-template-columns:minmax(0,1fr) 2.6em}.arm-medidor span{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){#fase-miedo.aparece{animation:none}}
 
+/* reglas de las escenas y botón de continuar */
+.chip{flex:none;display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:13px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.chip.c1{background:var(--nebulosa-2);color:#120b22}
+.chip.c2{background:#7c9cff;color:#0b1230}
+.chip.c3{background:var(--farol);color:#1d1406;font-size:11px}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 2px 0;font-size:13.5px;color:var(--bruma)}
+.leyenda span{display:inline-flex;align-items:center;gap:8px}
+.reglas{display:grid;gap:10px;margin-top:22px}
+.reglas div{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:var(--r-sm);background:var(--panel);box-shadow:var(--sombra)}
+.reglas p{color:var(--bruma);font-size:15.5px;line-height:1.5}
+.reglas strong{color:var(--tinta);font-weight:600}
+.acciones-escena.fija{position:sticky;bottom:calc(104px + env(safe-area-inset-bottom));z-index:3;justify-content:stretch;margin-top:16px;pointer-events:none}
+.acciones-escena.fija .btn{pointer-events:auto}
+.btn-continuar{width:100%;min-height:54px;font-size:16px;box-shadow:0 0 0 1px rgba(255,226,168,.45) inset,0 14px 34px -10px rgba(242,200,121,.65),0 0 0 6px rgba(9,7,19,.85)}
+.btn-continuar.llega{animation:llega .5s cubic-bezier(.2,.8,.2,1.2) both, brillo 1.6s ease-out .5s 2}
+@keyframes llega{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes brillo{0%{box-shadow:0 0 0 1px rgba(255,226,168,.45) inset,0 0 0 0 rgba(242,200,121,.55),0 0 0 6px rgba(9,7,19,.85)}100%{box-shadow:0 0 0 1px rgba(255,226,168,.45) inset,0 0 0 16px rgba(242,200,121,0),0 0 0 6px rgba(9,7,19,.85)}}
+@media(prefers-reduced-motion:reduce){.btn-continuar.llega{animation:none}}
+
+[tabindex="-1"]:focus{outline:none}
+
 </style>
 </head>
 <body>
@@ -734,7 +755,7 @@ const CONTROLES = [
 
 /* ---------- TEXTOS DE LOS CAPÍTULOS ---------- */
 const CAPITULOS = [
-  { n: 'Capítulo I', titulo: 'La oscuridad', sub: 'Lo que haces sin darte cuenta', texto: 'Vas a vivir ocho escenas. En cada una, primero elige tu reacción: lo que haces casi sin pensarlo, y si quieres, una segunda. Después irás un nivel más abajo: lo que temes en ese momento. Tu reacción muestra tu armadura; tu miedo, lo que ella protege.' },
+  { n: 'Capítulo I', titulo: 'La oscuridad', sub: 'Lo que haces sin darte cuenta', texto: 'Vas a vivir ocho escenas. En cada una eliges siempre al menos una reacción: lo que haces casi sin pensarlo. Después irás un nivel más abajo, a lo que temes en ese momento. Tu reacción muestra tu armadura; tu miedo, lo que ella protege.', reglas: true },
   { n: 'Capítulo II', titulo: 'El espejo', sub: 'Lo que juzgas en los demás', texto: 'Lo que más nos irrita en otros suele señalar lo que hemos escondido en nosotros. Aquí no hay respuestas correctas, solo reacciones honestas.' },
   { n: 'Capítulo III', titulo: 'El foco', sub: 'La creencia que lo originó todo', texto: 'Estás cerca de la luz. Lee cada frase y responde qué tanto te describe hoy, no qué tanto te describía antes.' }
 ];
@@ -907,6 +928,11 @@ function pCapitulo(i) {
     <h1 class="titulo rv" style="--d:1">${c.titulo}</h1>
     <p class="cap-sub rv" style="--d:2">${c.sub}</p>
     <p class="cuerpo rv" style="--d:3;margin-top:22px">${c.texto}</p>
+    ${c.reglas ? `<div class="reglas rv" style="--d:3">
+      <div><b class="chip c1">1.ª</b><p><strong>Tu reacción principal.</strong> Es obligatoria y cuenta completa.</p></div>
+      <div><b class="chip c2">2.ª</b><p><strong>Una segunda, si también es tuya.</strong> Es opcional y cuenta la mitad.</p></div>
+      <div><b class="chip c3">▼</b><p><strong>El miedo de fondo.</strong> Lo que temes debajo de esa reacción.</p></div>
+    </div>` : ''}
     <div class="acciones rv" style="--d:4"><button class="btn" data-sig data-foco>${i === 0 ? 'Entrar a la primera escena' : 'Continuar'}</button></div>
     ${btnVolver()}
   </div>`);
@@ -918,11 +944,15 @@ function pEscena(e) {
     <div class="tarjeta situacion rv"><div class="ico">${svgIco(ICO[e.icono])}</div>
       <div><p class="etiqueta">La escena</p><p>${e.situacion}</p></div></div>
     <div id="fase-reac">
-      <p class="pregunta rv" style="--d:1" id="q-${e.id}" aria-live="polite"></p>
-      <div class="opciones" role="group" aria-labelledby="q-${e.id}">
-        ${orden.map((o, i) => `<button class="op rv" style="--d:${2 + i}" data-op="${o.a}" ${i === 0 ? 'data-foco' : ''}><span class="k" data-n="${i + 1}">${i + 1}</span><span>${o.t}</span></button>`).join('')}
+      <div class="leyenda rv" style="--d:1" aria-label="Puedes elegir hasta dos reacciones. La primera cuenta completa; la segunda es opcional y cuenta la mitad.">
+        <span><b class="chip c1">1.ª</b>Tu reacción principal, cuenta completa</span>
+        <span><b class="chip c2">2.ª</b>Opcional, cuenta la mitad</span>
       </div>
-      <div class="acciones-escena rv" style="--d:6"><button class="btn btn-sec" data-ninguna hidden>Ninguna otra me representa</button><button class="btn btn-sec" data-nada>Ninguna se parece a lo que haría</button></div>
+      <p class="pregunta rv" style="--d:1" id="q-${e.id}" aria-live="polite" tabindex="-1" data-foco></p>
+      <div class="opciones" role="group" aria-labelledby="q-${e.id}">
+        ${orden.map((o, i) => `<button class="op rv" style="--d:${2 + i}" data-op="${o.a}"><span class="k" data-n="${i + 1}">${i + 1}</span><span>${o.t}</span></button>`).join('')}
+      </div>
+      <div class="acciones-escena fija"><button class="btn btn-continuar" data-ninguna hidden>Continuar solo con mi 1.ª reacción</button></div>
     </div>
     <div id="fase-miedo" hidden>
       <div class="resumen"><div id="resumen-txt"></div><button class="btn btn-sec" data-cambiar>Cambiar mi reacción</button></div>
@@ -937,7 +967,7 @@ function pEscena(e) {
 function actualizarEscena(id, enfocar) {
   const e = ESCENAS.find(x => x.id === id);
   const st = S.escenas[id] || {};
-  const reacOk = st.p1 !== undefined && st.p2 !== undefined;
+  const reacOk = !!st.p1 && st.p2 !== undefined;
   const miedo = S.miedos[id];
   stage.querySelectorAll('#fase-reac .op').forEach(o => {
     const k = o.dataset.op, rank = st.p1 === k ? '1' : st.p2 === k ? '2' : '';
@@ -947,18 +977,20 @@ function actualizarEscena(id, enfocar) {
     badge.textContent = rank === '1' ? '1.ª' : rank === '2' ? '2.ª' : badge.dataset.n;
   });
   const q = stage.querySelector('#fase-reac .pregunta');
-  if (q) q.textContent = !st.p1 ? '¿Cuál es tu primera reacción, la que aparece antes de pensarlo?'
-    : '¿Y cuál viene en segundo lugar? Si ninguna otra te representa, puedes saltarla.';
+  if (q) q.textContent = !st.p1 ? 'Elige tu primera reacción: la que aparece antes de pensarlo.'
+    : '¿Hay una segunda reacción que también sea tuya? Elígela, o continúa solo con la primera.';
   const ning = stage.querySelector('[data-ninguna]');
-  if (ning) ning.hidden = !st.p1;
-  const nada = stage.querySelector('[data-nada]');
-  if (nada) nada.hidden = !!st.p1;
+  if (ning) {
+    const antes = ning.hidden;
+    ning.hidden = !st.p1;
+    if (antes && !ning.hidden) { ning.classList.remove('llega'); void ning.offsetWidth; ning.classList.add('llega'); }
+  }
   const fr = $('#fase-reac'), fm = $('#fase-miedo');
   if (!fr || !fm) return;
   fr.hidden = !!reacOk; fm.hidden = !reacOk;
   if (reacOk) {
     const t = k => e.opciones.find(o => o.a === k).t;
-    $('#resumen-txt').innerHTML = st.p1 ? `<p><b>1.ª reacción:</b> ${t(st.p1)}</p>${st.p2 ? `<p><b>2.ª reacción:</b> ${t(st.p2)}</p>` : ''}` : '<p>Ninguna de las reacciones se parecía a lo que harías.</p>';
+    $('#resumen-txt').innerHTML = `<p><b>1.ª reacción:</b> ${t(st.p1)}</p>${st.p2 ? `<p><b>2.ª reacción:</b> ${t(st.p2)}</p>` : ''}`;
     stage.querySelectorAll('.op-miedo').forEach(o => {
       const on = miedo === o.dataset.miedo;
       o.dataset.rank = on ? '1' : '';
@@ -977,10 +1009,10 @@ function pLikert(it) {
   const esc = it.juicio ? ESCALA_JUICIO : ESCALA;
   pintar(`<div class="col">
     <p class="etiqueta rv">${it.cap === 1 || PROYECCION.includes(it) ? 'Lo que juzgas' : 'Lo que crees en el fondo'}</p>
-    <p class="frase rv" style="--d:1" id="q-${it.id}">${it.t}${it.juicio ? ` <span class="juicio">${it.juicio}</span>` : ''}</p>
+    <p class="frase rv" style="--d:1" id="q-${it.id}" tabindex="-1" data-foco>${it.t}${it.juicio ? ` <span class="juicio">${it.juicio}</span>` : ''}</p>
     ${it.juicio ? '<p class="chico rv" style="--d:1;margin-top:10px">¿Qué tan de acuerdo estás con ese pensamiento, aunque no lo digas en voz alta?</p>' : ''}
     <div class="escala rv" style="--d:2" role="radiogroup" aria-labelledby="q-${it.id}">
-      ${esc.map((txt, i) => `<button class="pt" style="--i:${i}" role="radio" data-v="${i + 1}" aria-label="${txt}" aria-checked="${v === i + 1}" aria-pressed="${v === i + 1}" ${i === 0 ? 'data-foco' : ''}></button>`).join('')}
+      ${esc.map((txt, i) => `<button class="pt" style="--i:${i}" role="radio" data-v="${i + 1}" aria-label="${txt}" aria-checked="${v === i + 1}" aria-pressed="${v === i + 1}"></button>`).join('')}
     </div>
     <div class="polos rv" style="--d:2"><span>${esc[0]}</span><span>${esc[5]}</span></div>
     <p class="lectura rv" style="--d:3" aria-live="polite" id="lectura">${v ? esc[v - 1] : ''}</p>
@@ -991,13 +1023,13 @@ function pEspejo(i) {
   const actual = S.espejo[paso.id];
   pintar(`<div class="col ancha">
     <p class="etiqueta rv">El espejo, ${i + 1} de 3</p>
-    <h2 class="frase rv" style="--d:1" id="q-esp">${paso.pregunta}</h2>
+    <h2 class="frase rv" style="--d:1" id="q-esp" tabindex="-1" data-foco>${paso.pregunta}</h2>
     <p class="chico rv" style="--d:1;margin-top:8px">${paso.ayuda}</p>
     <div class="espejo" role="group" aria-labelledby="q-esp">
       ${ORDEN.map((k, j) => {
         const pj = ARQUETIPOS[k].espejo;
         const bloqueado = paso.id === 'rechazo2' && S.espejo.rechazo1 === k;
-        return `<button class="pj rv" style="--d:${2 + (j % 4)}" data-pj="${k}" aria-pressed="${actual === k}" ${bloqueado ? 'disabled' : ''} ${j === 0 ? 'data-foco' : ''}>
+        return `<button class="pj rv" style="--d:${2 + (j % 4)}" data-pj="${k}" aria-pressed="${actual === k}" ${bloqueado ? 'disabled' : ''}>
           ${svgIco(ICO_ESPEJO[k])}<b>${pj.nombre}</b><span>${pj.desc}</span>${bloqueado ? '<span class="marca-sel">Tu primera elección</span>' : ''}</button>`;
       }).join('')}
     </div>${btnVolver()}</div>`);
@@ -1190,10 +1222,6 @@ stage.addEventListener('click', ev => {
     if (b.dataset.miedo || b.dataset.sinmiedo !== undefined) {
       bloqueo = true; S.miedos[id] = b.dataset.miedo || null; actualizarEscena(id);
       return setTimeout(avanzar, 380);
-    }
-    if (b.dataset.nada !== undefined) {
-      S.escenas[id] = { p1: null, p2: null };
-      return setTimeout(() => actualizarEscena(id, true), 150);
     }
     if (b.dataset.ninguna !== undefined) {
       if (!st.p1) return;
